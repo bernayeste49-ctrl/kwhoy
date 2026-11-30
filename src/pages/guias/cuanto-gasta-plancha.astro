@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const path = '/guias/cuanto-gasta-plancha/';
+const title = 'Cuánto gasta una plancha de ropa y un centro de planchado';
+const description = 'Cuántos kWh gasta planchar con una plancha de vapor o con un centro de planchado, cuánto cuesta una hora de plancha con el precio actual de la luz y cómo gastar menos.';
+const faqs = [
+  ['¿Cuánto gasta una plancha en una hora?', 'Como máximo, su potencia: una plancha de 3.000 W no puede pasar de 3 kWh en una hora, y una de 2.000 W, de 2 kWh. En la práctica gasta menos, porque el termostato corta la resistencia cuando la suela llega a la temperatura elegida.'],
+  ['¿Gasta más un centro de planchado que una plancha?', 'En las pruebas de la OCU, planchando una camisa, las planchas consumieron de media casi un 40 % menos que los centros de planchado. El centro compensa cuando hay mucha ropa de una vez, porque el calentamiento inicial se reparte entre más prendas.'],
+  ['¿Qué potencia de plancha necesito?', 'La OCU considera suficientes 2.000 W para un uso doméstico normal y recuerda que más potencia no significa planchar mejor. Lo que más influye en el consumo es la cantidad de vapor que se usa.'],
+  ['¿Es mejor planchar por la noche?', 'Con el PVPC, lo que abarata la plancha es evitar las horas punta de los laborables (de 10:00 a 14:00 y de 18:00 a 22:00). Los fines de semana todo el día es periodo valle, así que una sesión larga de sábado o domingo sale más barata que la misma sesión un martes por la tarde.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una plancha de ropa</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: consumo eléctrico de las planchas', 'https://www.ocu.org/electrodomesticos/planchas/consejos/consumo-electrico-planchas'],
+    ['OCU: comprar una plancha, cuál elegir', 'https://www.ocu.org/electrodomesticos/planchas/como-elegir'],
+    ['OCU: análisis de planchas y centros de planchado (2025)', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2025/planchas240425'],
+    ['Selectra: cuánto cuesta planchar una hora a la semana', 'https://selectra.es/energia/noticias/plancha-2026-consumo-hora-planchar-menos'],
+    ['MITECO: peajes y cargos, periodos horarios 2.0TD', 'https://www.miteco.gob.es/es/energia/energia-electrica/electricidad/peajes.html'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Las planchas que se venden hoy en España suelen tener entre 2.000 y 3.000 W, así que <strong>una hora de plancha gasta como mucho de 2 a 3 kWh</strong>. Es uno de los aparatos más potentes de la casa, aunque se use poco rato. Lo que más dispara el gasto no es la potencia, sino calentarla muchas veces y abusar del vapor.</p>
+
+    <CosteTabla caption="Coste máximo de planchar (la resistencia encendida todo el rato)" unidad="Por sesión" rows={[
+      { n: 'Plancha de vapor de 2.000 W, una hora', kwh: 2.0, mes: 4 },
+      { n: 'Plancha de vapor de 3.000 W, una hora', kwh: 3.0, mes: 4 },
+      { n: 'Centro de planchado de 2.400 W, una hora', kwh: 2.4, mes: 4 },
+      { n: 'Plancha de 2.400 W, 10 minutos (una camisa)', kwh: 0.4 },
+    ]} />
+    <p class="muted">Al mes: una sesión de una hora a la semana. Son techos: el termostato apaga y enciende la resistencia, así que el consumo real es menor. La potencia de tu plancha viene en la placa de características, en la base o en el mango.</p>
+
+    <PerfilHorario horas={1} aparato="la plancha" />
+
+    <section class="prose">
+      <h2>Por qué gasta tanto una plancha</h2>
+      <p>Una plancha es una resistencia eléctrica pegada a una suela de metal. Al enchufarla, la resistencia trabaja a toda potencia hasta que la suela llega a la temperatura del mando; entonces el termostato la corta y la vuelve a encender cuando la suela se enfría al apoyarla sobre la tela. Por eso se oye el clic y la luz piloto se enciende y se apaga: ese ir y venir es lo que hace que el consumo real quede por debajo de la potencia nominal.</p>
+      <p>El vapor es la otra parte del gasto. Convertir agua en vapor exige mucha energía: hacer hervir y evaporar un litro de agua del grifo requiere unos 0,7 kWh, solo por física. Cada golpe de vapor enfría la suela y la resistencia tiene que volver a calentar. La OCU lo resume así: cuanto más vapor produce el aparato, más electricidad necesita.</p>
+      <p>Y hay un coste fijo cada vez que la enciendes. En las pruebas de la OCU con una camisa, más de una cuarta parte de la energía se fue solo en el precalentamiento. Planchar una prenda suelta cada día es la forma más cara de planchar.</p>
+
+      <h2>Plancha de vapor o centro de planchado</h2>
+      <p>La <strong>plancha de vapor</strong> lleva el depósito dentro, de 0,2 a 0,4 litros según la OCU, y calienta en menos de un minuto. Es más pesada en la mano, en torno a 1,5 kg, pero no necesita base.</p>
+      <p>El <strong>centro de planchado</strong> (también llamado generador de vapor) separa la plancha de una base con una caldera y un depósito de 0,7 a 2 litros. Produce vapor de forma continua y con más fuerza, lo que ayuda con sábanas, cortinas o algodón grueso, y la plancha pesa menos, a veces por debajo de 1 kg. A cambio tarda unos tres minutos en estar lista, porque tiene que calentar la caldera, y ocupa más sitio.</p>
+      <p>En potencia apenas se diferencian: la OCU midió entre 1,8 y 3,1 kW en los dos tipos. La diferencia está en cómo se usan. Para una camisa, la plancha gastó de media casi un 40 % menos que el centro. Cuando se plancha una tanda, el centro recupera terreno: planchar tres prendas seguidas en lugar de una redujo el coste por prenda un 50 % en los generadores y un 40 % en las planchas. Si planchas poco y a menudo, te conviene una plancha; si acumulas la ropa y planchas una vez por semana, un centro tiene sentido.</p>
+
+      <h2>Un ejemplo con números</h2>
+      <p>Una familia que plancha una hora el domingo con una plancha de vapor de 3.000 W. En el peor caso, con la resistencia encendida sin parar, son 3 kWh por sesión y unos 12 kWh al mes; la tabla de arriba lo pasa a euros con el precio medio del último mes. Como el termostato corta a ratos, la factura real será algo menor.</p>
+      <p>La misma familia, si en vez de eso enciende la plancha cada mañana de lunes a viernes para una camisa de diez minutos, paga cinco precalentamientos en lugar de uno y, además, lo hace en un día laborable. Si la camisa se plancha entre las 8:00 y las 10:00 cae en periodo llano; si se deja para la tarde, a partir de las 18:00, cae en punta. El tiempo total de plancha es parecido, pero el gasto sale más alto que en la sesión única del domingo, que además es periodo valle todo el día.</p>
+      <p>Para afinar con tu aparato y una hora concreta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Comprar por potencia.</strong> Una plancha de 3.000 W no plancha mejor que una de 2.200 W. La OCU considera suficientes 2.000 W para casa; más vatios solo hacen que llegue antes a la temperatura.</li>
+        <li><strong>Empezar por el algodón.</strong> Si empiezas por lo que necesita más calor, luego tienes que esperar a que la suela se enfríe para las prendas delicadas. Ordena la ropa de menos a más temperatura y sigue los puntos de la etiqueta: un punto es calor bajo (hasta unos 110 °C, sintéticos), dos puntos calor medio (hasta unos 150 °C, lana y seda) y tres puntos calor alto (algodón y lino).</li>
+        <li><strong>Vapor a tope en todo.</strong> Las camisetas de algodón fino o las prendas sintéticas se planchan bien con poco vapor. Reservar el vapor fuerte para lo que lo necesita ahorra agua y luz.</li>
+        <li><strong>Encender la plancha con otros aparatos grandes.</strong> Con 3.000 W, una plancha y un horno a la vez superan los 3,45 kW contratados en muchas casas y saltará el interruptor. Si te pasa a menudo, revisa <a href="/calculadora-potencia-contratada/">qué potencia necesitas</a> antes de subirla.</li>
+        <li><strong>Dejarla enchufada al irse.</strong> Muchas planchas actuales tienen apagado automático; algunos modelos de Philips, por ejemplo, se apagan a los 30 segundos si quedan apoyados sobre la suela y a los 8 minutos si quedan de pie. Aun así, la suela tarda más de una hora en enfriarse del todo, según la OCU, así que guárdala lejos del alcance de los niños.</li>
+        <li><strong>Olvidar la cal.</strong> La cal reduce el vapor y obliga a pasar más veces por la misma prenda. Sigue lo que indique el manual sobre el tipo de agua y la limpieza del depósito o la caldera.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Plancha en tandas.</strong> Junta la ropa de toda la semana en una o dos sesiones. Es el consejo que más ahorra, porque el precalentamiento se paga una sola vez.</li>
+        <li><strong>Desenchufa antes de acabar.</strong> La OCU recomienda apagarla cuando quedan dos o tres prendas y terminarlas con el calor que acumula la suela.</li>
+        <li><strong>Elige el fin de semana o el valle.</strong> Con el PVPC, los sábados, domingos y festivos todo el día es periodo valle. Entre semana, evita las franjas de punta de 10:00 a 14:00 y de 18:00 a 22:00; el bloque de arriba muestra la hora concreta que salió más barata el último mes.</li>
+        <li><strong>Evita planchar lo que no lo necesita.</strong> Toallas, ropa de deporte, ropa interior o sábanas de punto quedan bien si se tienden estiradas y se doblan nada más secarse.</li>
+        <li><strong>Usa el modo eco si lo tiene.</strong> Algunos centros de planchado incluyen un modo que baja la temperatura y el vapor; Philips declara hasta un 30 % menos de consumo frente al modo más potente del mismo aparato.</li>
+      </ol>
+      <p>Si también usas secadora, mira cuánto gasta en la <a href="/guias/cuanto-gasta-secadora/">guía de la secadora</a>: sacar la ropa en cuanto acaba y doblarla en caliente reduce mucho lo que hay que planchar después.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

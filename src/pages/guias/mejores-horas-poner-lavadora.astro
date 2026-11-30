@@ -4,7 +4,8 @@ import PerfilHorario from '../../components/PerfilHorario.astro';
 import TelegramCTA from '../../components/TelegramCTA.astro';
 import GuideMeta from '../../components/GuideMeta.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { hourlyProfile, shortDate, fmtPrice } from '../../lib/prices.js';
+import CosteTabla from '../../components/CosteTabla.astro';
+import { hourlyProfile, shortDate, fmtPrice, periodAverages } from '../../lib/prices.js';
 
 const p = hourlyProfile(30);
 const rank = (arr) => arr.map((v, h) => ({ h, v })).filter((x) => x.v !== null).sort((a, b) => a.v - b.v);
@@ -18,13 +19,16 @@ const maxV = Math.max(...p.lab.filter(Boolean), ...p.fin.filter(Boolean));
 const W = 760, H = 240, left = 40, bottom = 30, top = 10, band = (W - left - 8) / 24;
 const y = (v) => top + (1 - v / maxV) * (H - top - bottom);
 const updated = p.hasta;
+const pa = periodAverages(30);
+const ratioPV = pa.punta / pa.valle;
+const caro40 = 1.21 * pa.valle > 0.33 * pa.punta;
 ---
 <Base
   title="Mejores horas para poner la lavadora (datos reales del último mes) | kWhoy"
   description={`A qué hora es más barato poner la lavadora, el lavavajillas o la secadora según el precio real de la luz del último mes: entre semana, las horas más baratas fueron ${best3.map((x) => span(x.h)).join(', ')}.`}
 >
   <h1>Las mejores horas para poner la lavadora, según los precios del último mes</h1>
-  <GuideMeta updated={updated} sources={[["Red Eléctrica: API de datos del mercado (precio PVPC)", 'https://www.ree.es/es/apidatos'], ['MITECO: peajes y cargos, periodos horarios 2.0TD', 'https://www.miteco.gob.es/es/energia/energia-electrica/electricidad/peajes.html']]}>
+  <GuideMeta updated={updated} sources={[["Red Eléctrica: API de datos del mercado (precio PVPC)", 'https://www.ree.es/es/apidatos'], ['MITECO: peajes y cargos, periodos horarios 2.0TD', 'https://www.miteco.gob.es/es/energia/energia-electrica/electricidad/peajes.html'], ['OCU: Algodón ECO frente a algodón a 40 °C', 'https://www.ocu.org/electrodomesticos/lavadora/noticias/lavadoras-etiquetado-energetico'], ['OCU: cómo ahorrar energía con la lavadora', 'https://www.ocu.org/electrodomesticos/lavadora/consejos/ahorrar-energia-con-lavadora'], ['OCU: cuánto duran los programas de la lavadora', 'https://www.ocu.org/electrodomesticos/lavadora/noticias/duracion-programas-lavadora'], ['Selectra: lavar a 20 o a 40 grados (datos del manual de una Bosch de 8 kg)', 'https://selectra.es/energia/noticias/lavadora-2026-30-40-grados-ahorro-temperatura']]}>
     <p class="lead">Entre semana, las horas más baratas de los últimos {p.dias} días fueron <strong>{best3.map((x) => span(x.h)).join(', ')}</strong>. Las más caras, {worst3.map((x) => span(x.h)).join(', ')}: costaron de media {ratio.toLocaleString('es-ES', { maximumFractionDigits: 1 })} veces más.</p>
 
     <figure class="card chart">
@@ -55,6 +59,28 @@ const updated = p.hasta;
         <li><strong>Agrupa los consumos grandes.</strong> Secadora, horno y carga del coche son los que más pesan. Calcula cuánto ahorras con la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</li>
         <li><strong>Si tienes tarifa fija, esto no te afecta.</strong> Con una tarifa de mercado libre a precio fijo pagas lo mismo a cualquier hora; solo te ahorras dinero moviendo consumos si tu tarifa tiene discriminación horaria o es el PVPC.</li>
       </ol>
+
+      <h2>Cuánto gasta un lavado: la temperatura pesa más que la hora</h2>
+      <p>Mover la lavadora a una hora barata ahorra, pero antes conviene saber cuánto gasta cada lavado, porque la diferencia entre programas es mayor que la diferencia entre horas. Según la guía de la energía del IDAE, entre el 80 y el 85 % de lo que consume una lavadora se va en calentar el agua. El motor, la bomba y el centrifugado suponen poco; la resistencia que calienta el agua es casi todo el gasto.</p>
+      <p>Lo demuestran los datos del manual de una lavadora corriente, una Bosch de 8 kg con programa de algodón: el mismo programa, de la misma duración y con los mismos 89 litros de agua, gasta 0,33 kWh a 20 °C, 1,21 kWh a 40 °C y 1,51 kWh a 60 °C. Pasar de 40 a 20 °C recorta casi tres cuartas partes del consumo de ese lavado.</p>
+
+      <CosteTabla caption="Coste de un lavado según el programa" unidad="Por lavado" rows={[
+        { n: 'Algodón a 20 °C (Bosch 8 kg)', kwh: 0.33, mes: 16 },
+        { n: 'Algodón ECO, media de las lavadoras analizadas por la OCU', kwh: 0.6, mes: 16 },
+        { n: 'Algodón a 40 °C (Bosch 8 kg)', kwh: 1.21, mes: 16 },
+        { n: 'Algodón a 60 °C (Bosch 8 kg)', kwh: 1.51, mes: 16 },
+      ]} />
+      <p class="muted">Al mes: 4 lavados por semana. Cifras del fabricante y de la OCU; el consumo de tu lavadora está en su manual, programa por programa.</p>
+
+      <p>Con estos datos se ve el orden de prioridades. En el último mes, el kWh en punta costó {ratioPV.toLocaleString('es-ES', { maximumFractionDigits: 1 })} veces lo que en valle, mientras que un lavado a 40 °C gasta casi cuatro veces más energía que uno a 20 °C. {caro40 ? 'Por eso un lavado a 40 °C puesto en valle siguió costando más que uno a 20 °C puesto en plena punta.' : 'Aun así, la temperatura es lo que más mueve el gasto de cada lavado, y no depende de cómo vayan los precios.'} Así que el primer paso es bajar la temperatura cuando la ropa lo permite (la OCU aconseja no pasar de 40 °C siempre que se pueda) y el segundo, elegir la hora.</p>
+      <p>Un ejemplo para una casa de cuatro personas que pone cuatro lavadoras a la semana a 40 °C: son unos 250 kWh al año. Si la mitad de esos lavados pasan a 20 °C (ropa de diario poco sucia) y todos se programan para empezar de madrugada o el fin de semana, el consumo baja a unos 160 kWh y además todo ese consumo cae en valle. La tabla de arriba pone euros a cada caso con el precio medio del último mes.</p>
+      <p>Las temperaturas altas siguen teniendo su sitio: toallas, sábanas o ropa de alguien enfermo pueden necesitar 60 °C. Lo que no tiene sentido es lavar a 60 °C por costumbre las camisetas de toda la semana.</p>
+
+      <h2>El programa Eco 40-60: tarda más, pero gasta menos</h2>
+      <p>Muchos piensan que un programa que dura más de tres horas tiene que gastar más que uno de hora y media. Con la lavadora ocurre lo contrario. El programa Eco 40-60 lava ropa de algodón que admite 40 o 60 °C, pero calienta menos el agua y compensa con más tiempo de remojo y de movimiento del tambor. En las pruebas de la OCU, el programa Algodón ECO gastó de media 0,60 kWh y 50 litros por ciclo, frente a 0,90 kWh y 78 litros del algodón a 40 °C normal: un 33 % menos de energía y un 36 % menos de agua. El agua no pasó de 38 °C, frente a 47 °C en el programa normal. El precio es el tiempo: 221 minutos de media frente a 183, y en algunos modelos más de cuatro horas.</p>
+      <p>Esa duración encaja muy bien con el PVPC. Si cargas la lavadora al acostarte y la programas con inicio diferido para que arranque a las 2:00 o a las 3:00, un ciclo de tres o cuatro horas termina antes de las 8:00, dentro del periodo valle. Por la tarde pasa lo contrario: un Eco puesto a las 17:00 acaba en plena punta.</p>
+      <p>Es también el programa que mide la etiqueta energética. Desde marzo de 2021 las lavadoras se clasifican de la A a la G (desaparecieron las clases A+, A++ y A+++) y la etiqueta indica el consumo en kWh por cada 100 ciclos del programa Eco 40-60. Para saber cuánto gasta tu lavadora en un lavado de ese programa, divide la cifra de la etiqueta entre 100. La etiqueta también informa de la duración del Eco, del agua por ciclo y de la capacidad en kilos, que es útil para comparar modelos en la tienda.</p>
+      <p>Si usas secadora, el consumo de cada secado suele ser mayor que el del lavado: lo tienes en la <a href="/guias/cuanto-gasta-secadora/">guía de la secadora</a>. Y si planchas, junta la ropa en una sola sesión: en la <a href="/guias/cuanto-gasta-plancha/">guía de la plancha</a> se explica por qué.</p>
       <p class="muted">Esta página se recalcula sola cada día con los últimos {p.dias} días de precios de Red Eléctrica.</p>
     </section>
   </GuideMeta>
