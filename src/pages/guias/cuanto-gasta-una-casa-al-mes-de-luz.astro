@@ -1,0 +1,169 @@
+---
+import Base from '../../layouts/Base.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages, shortDate } from '../../lib/prices.js';
+import { REGULADO, factura } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const path = '/guias/cuanto-gasta-una-casa-al-mes-de-luz/';
+const title = 'Cuánto gasta una casa al mes de luz: consumo medio en España y factura según el hogar';
+const description = 'Cuántos kWh consume de media una casa en España, cuánto se paga al mes de luz con el PVPC según el consumo y la potencia, en qué se va la electricidad y cómo saber si tu casa gasta de más.';
+
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const f = (kw: number, kwh: number) => factura({ kw, kwh, precioEnergia: pa.media, potenciaPunta: REGULADO.potenciaPuntaEurKwDia, potenciaValle: REGULADO.potenciaValleEurKwDia });
+const eur = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+const kwhCt = (p: number) => (p * tax * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+
+const filas = [
+  { n: 'Consumo bajo: una persona, piso pequeño, cocina y agua caliente de gas', kw: 3.45, kwh: 150 },
+  { n: 'Consumo moderado: pareja en piso, sin calefacción eléctrica', kw: 3.45, kwh: 220 },
+  { n: 'Hogar medio según el IDAE (3.487 kWh al año)', kw: 4.6, kwh: 291 },
+  { n: 'Familia con termo eléctrico y cocina de inducción', kw: 4.6, kwh: 400 },
+  { n: 'Casa todo eléctrica con calefacción eléctrica en invierno', kw: 5.75, kwh: 700 },
+].map((r) => ({ ...r, fac: f(r.kw, r.kwh) }));
+const fijo = f(4.6, 0);
+const media = f(4.6, 291);
+const medioEnergia = (media.energia * tax);
+const bajo = filas[0].fac;
+const pctFijoBajo = Math.round((1 - (bajo.energia * tax) / bajo.total) * 100);
+
+// Ejemplo de una pareja, con las cifras de las guías de cada aparato
+const ej = [
+  ['Termo eléctrico de 80 L: agua caliente de 2 personas (3,66 kWh/día) y pérdidas (1,4 kWh/día)', 152],
+  ['Cocina de inducción, una hora al día', 30],
+  ['Frigorífico combi de gama media (250 kWh al año)', 21],
+  ['Horno, 12 horas al mes', 12],
+  ['Lavadora, 12 lavados en programa ECO (0,6 kWh cada uno)', 7],
+  ['Secador de pelo, 5 minutos al día', 5],
+  ['Iluminación, tele, ordenador, router y standby (30 % del consumo medio según el IDAE)', 89],
+] as const;
+const ejTotal = ej.reduce((s, [, k]) => s + k, 0);
+const ejFac = f(3.45, ejTotal);
+const ejSinTermo = f(3.45, ejTotal - 152);
+
+const faqs = [
+  ['¿Cuánto consume de luz una casa normal en España?', 'Según el estudio SPAHOUSEC del IDAE, el hogar medio consume unos 3.487 kWh de electricidad al año, unos 290 kWh al mes. Estimaciones más recientes lo sitúan entre 2.700 y 3.800 kWh al año. Lo que más cambia la cifra es si el agua caliente o la calefacción son eléctricas.'],
+  ['¿Cuánto se paga de luz al mes en un piso?', 'Depende sobre todo de los kWh. La tabla de esta página calcula la factura con el PVPC del último mes para varios consumos típicos, incluyendo potencia, contador, impuestos e IVA.'],
+  ['¿Qué parte de la factura pago aunque no consuma nada?', 'El término de potencia, el alquiler del contador y la financiación del bono social, más sus impuestos. Con 4,6 kW contratados son unos euros al mes que no dependen del consumo; la cifra exacta, con los valores vigentes, está en la sección sobre la parte fija.'],
+  ['¿Cómo sé si mi casa gasta demasiado?', 'Divide los kWh de tu factura entre los días facturados. La media del IDAE equivale a unos 9,5 kWh al día. Si pasas de 15 sin calefacción ni aire acondicionado eléctricos, merece la pena buscar qué está consumiendo.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una casa al mes de luz</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['IDAE: Análisis del consumo energético del sector residencial en España (proyecto SECH-SPAHOUSEC)', 'https://www.miteco.gob.es/content/dam/miteco/images/es/rcianalisisconsumosidae_tcm30-178844.pdf'],
+    ['MITECO: Estadística anual de consumo energético residencial', 'https://www.miteco.gob.es/es/energia/estrategia-normativa/balances/publicaciones/estadistica-de-consumo-energetico-residencial-anual.html'],
+    ['Endesa: consumo energético de los hogares en España', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/consumo-energetico-hogares-espana'],
+    ['OCU: comparativa de termos eléctricos (consumo anual medido)', 'https://www.ocu.org/vivienda-y-energia/calefaccion/noticias/termo-ariston-lydos-hybrid'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Una casa media en España consume <strong>unos 290 kWh de luz al mes</strong> (3.487 kWh al año, según el IDAE). Con el PVPC del último mes y 4,6 kW de potencia, eso son <strong>unos {eur0(media.total)} € al mes</strong> con todo incluido. Pero la media esconde diferencias enormes: lo que más mueve tu factura es si el agua caliente y la calefacción van con electricidad.</p>
+
+    <div class="tabla-coste">
+      <table>
+        <caption>Factura mensual estimada con el PVPC según el consumo</caption>
+        <thead><tr><th>Tipo de hogar</th><th class="num">kW</th><th class="num">kWh/mes</th><th class="num">Energía</th><th class="num">Total al mes</th></tr></thead>
+        <tbody>
+          {filas.map((r) => (
+            <tr>
+              <td>{r.n}</td>
+              <td class="num">{r.kw.toLocaleString('es-ES')}</td>
+              <td class="num">{r.kwh}</td>
+              <td class="num">{eur(r.fac.energia * tax)} €</td>
+              <td class="num"><strong>{eur(r.fac.total)} €</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted nota">Factura de 30 días calculada con el precio medio del PVPC del {shortDate(pa.desde)} al {shortDate(pa.hasta)} ({kwhCt(pa.media)} céntimos/kWh con impuestos), término de potencia regulado, alquiler de contador, bono social, impuesto eléctrico e IVA. La columna «Energía» incluye sus impuestos. Los consumos por tipo de hogar son orientativos; se recalcula cada día.</p>
+
+    <section class="prose">
+      <h2>Cuánto consume una casa media en España</h2>
+      <p>El dato de referencia sigue siendo el estudio SPAHOUSEC del IDAE, el único que midió el consumo de los hogares españoles uso por uso. Sumó 59.983 GWh de electricidad para 17,2 millones de viviendas principales: <strong>3.487 kWh por hogar y año</strong>, unos 290 kWh al mes o 9,5 kWh al día. Los datos de campo son de 2010, así que hoy hay más LED y aparatos más eficientes, pero también más aire acondicionado y más aerotermia. Estimaciones más recientes que cruzan datos de Eurostat y del IDAE sitúan el consumo eléctrico por hogar entre 2.732 y 3.795 kWh al año: entre 230 y 315 kWh al mes.</p>
+      <p>El tipo de vivienda pesa menos de lo que parece en la luz. Con las cifras del mismo estudio, un piso en bloque consume de media unos 3.360 kWh de electricidad al año (280 al mes) y una casa unifamiliar unos 3.800 (317 al mes). La gran diferencia entre pisos y chalés está en la calefacción, que en la mayoría de unifamiliares funciona con gas o gasóleo y no aparece en la factura de la luz.</p>
+
+      <h2>Qué parte de la factura pagas aunque no consumas</h2>
+      <p>La factura tiene una parte fija que no depende de los kWh: el término de potencia, el alquiler del contador y la financiación del bono social. Con 4,6 kW contratados y los valores regulados actuales, esa parte fija cuesta <strong>unos {eur(fijo.total)} € al mes</strong> con impuestos, aunque no enciendas ni una bombilla. En la factura media de la tabla, la energía consumida supone {eur0(medioEnergia)} € de los {eur0(media.total)} € totales.</p>
+      <p>En una casa que consume poco, esa parte fija pesa más: en la fila de 150 kWh de la tabla es el {pctFijoBajo} % de la factura, y con 4,6 kW en lugar de 3,45 sería todavía más. Una persona sola acaba pagando cada kWh bastante más caro que una familia. En esos casos, ajustar la potencia contratada ahorra más que cualquier truco de consumo. Lo explicamos en <a href="/guias/bajar-potencia-contratada/">cómo bajar la potencia contratada</a>.</p>
+
+      <h2>En qué se va la luz de una casa</h2>
+      <p>El IDAE desglosó el consumo eléctrico de todos los hogares por usos. Estos son los porcentajes que salen de sus cifras:</p>
+      <table>
+        <thead><tr><th>Uso</th><th class="num">% del consumo eléctrico</th></tr></thead>
+        <tbody>
+          <tr><td>Frigoríficos</td><td class="num">18,9</td></tr>
+          <tr><td>Iluminación</td><td class="num">11,7</td></tr>
+          <tr><td>Cocina (placa y fuegos)</td><td class="num">9,3</td></tr>
+          <tr><td>Televisión</td><td class="num">7,5</td></tr>
+          <tr><td>Agua caliente sanitaria</td><td class="num">7,5</td></tr>
+          <tr><td>Calefacción</td><td class="num">7,4</td></tr>
+          <tr><td>Lavadora</td><td class="num">7,3</td></tr>
+          <tr><td>Standby (aparatos apagados pero enchufados)</td><td class="num">6,6</td></tr>
+          <tr><td>Horno</td><td class="num">5,1</td></tr>
+          <tr><td>Ordenadores</td><td class="num">4,6</td></tr>
+          <tr><td>Congeladores y lavavajillas</td><td class="num">3,7 cada uno</td></tr>
+          <tr><td>Aire acondicionado</td><td class="num">2,3</td></tr>
+          <tr><td>Secadora</td><td class="num">2,1</td></tr>
+        </tbody>
+      </table>
+      <p>Hay que leer esta tabla con cuidado. Es una media de todos los hogares, incluidos los millones que calientan el agua y la casa con gas. En un hogar que sí tiene <a href="/guias/cuanto-gasta-termo-electrico/">termo eléctrico</a>, el agua caliente no es un 7 % de la factura, sino el primer gasto: los termos que midió la OCU consumen de media unos 1.500 kWh al año, 125 kWh al mes. Y con radiadores eléctricos en invierno, la calefacción puede doblar o triplicar la factura de enero.</p>
+
+      <h2>Qué hace que una casa gaste más o menos</h2>
+      <p>Más que los metros o las personas, lo que separa una factura de 40 € de una de 150 € son cuatro decisiones de la vivienda:</p>
+      <ul>
+        <li><strong>Agua caliente.</strong> Calentar el agua de una persona cuesta unos 1,8 kWh al día con termo eléctrico. Con gas, esa energía no pasa por la factura de la luz; con <a href="/guias/cuanto-gasta-aerotermia/">aerotermia</a>, pasa, pero dividida por tres o más.</li>
+        <li><strong>Calefacción.</strong> Un radiador de aceite de 1.500 W con termostato gasta alrededor de 0,9 kWh por hora. Tres radiadores seis horas al día suman más de 450 kWh al mes, más que todo el consumo de un hogar medio. Las alternativas, en <a href="/guias/cuanto-gasta-calefaccion-electrica/">cuánto gasta la calefacción eléctrica</a>.</li>
+        <li><strong>Cocina.</strong> Una placa de inducción usada una hora al día añade unos 30 kWh al mes. Si cocinas con gas, ese consumo desaparece de la luz.</li>
+        <li><strong>Frigorífico.</strong> Es el único aparato que trabaja las 24 horas. Uno antiguo puede gastar 400 kWh al año frente a los 100 de uno eficiente, y esa diferencia se paga todos los meses.</li>
+      </ul>
+      <p>El número de personas importa sobre todo a través del agua caliente y de la lavadora: con termo eléctrico, cada persona más suma unos 55 kWh al mes solo en duchas.</p>
+
+      <h2>Ejemplo: una pareja en un piso con termo eléctrico</h2>
+      <p>Para ver de dónde sale una factura real, sumamos aparato por aparato con las cifras de nuestras guías. Una pareja en un piso con termo eléctrico de 80 litros, placa de inducción y calefacción de gas:</p>
+      <table>
+        <thead><tr><th>Aparato y uso</th><th class="num">kWh al mes</th></tr></thead>
+        <tbody>
+          {ej.map(([n, k]) => (<tr><td>{n}</td><td class="num">{k}</td></tr>))}
+          <tr><td><strong>Total</strong></td><td class="num"><strong>{ejTotal}</strong></td></tr>
+        </tbody>
+      </table>
+      <p>Son {ejTotal} kWh al mes, algo más que la media nacional. Con 3,45 kW contratados y el precio medio del último mes, la factura sale por <strong>{eur(ejFac.total)} €</strong>. Si esa misma pareja tuviera el agua caliente con gas, bajaría a {ejTotal - 152} kWh y unos {eur(ejSinTermo.total)} € (más la factura del gas, claro). El termo solo ya supone casi la mitad de los kWh, y es el aparato que más fácil resulta mover a las horas baratas.</p>
+
+      <h2>Cómo saber si tu casa gasta demasiado</h2>
+      <p>Compara kWh, no euros. El precio del PVPC cambia cada hora y de un mes a otro, así que dos facturas iguales en euros pueden esconder consumos muy distintos. Busca en la factura los kWh consumidos y los días facturados y divide: te sale tu consumo diario.</p>
+      <ul>
+        <li><strong>Muy por debajo de 9,5 kWh al día</strong>, la media del IDAE: es lo esperable en una o dos personas sin termo ni calefacción eléctricos.</li>
+        <li><strong>Alrededor de esa media:</strong> lo normal en un piso con termo eléctrico o cocina de inducción.</li>
+        <li><strong>Más de 15 kWh al día</strong> (un 50 % por encima de la media) sin calefacción eléctrica ni aire acondicionado: algo consume más de la cuenta. Los sospechosos habituales son un termo a 70 °C encendido todo el día, un frigorífico viejo o con la goma rota, un toallero o un calefactor olvidado, o un congelador arcón en el trastero.</li>
+      </ul>
+      <p>Un error frecuente es comparar el mes de enero con el de mayo y alarmarse. En una casa con algo de calefacción o con termo eléctrico, el invierno consume más: el agua de la red llega más fría y hay que calentarla más. Compara cada mes con el mismo mes del año anterior; el historial de consumo suele venir en un gráfico de la propia factura o en el área de clientes de tu compañía. Para entender cada línea, tienes la guía de <a href="/guias/como-leer-factura-luz/">cómo leer la factura de la luz</a>.</p>
+
+      <h2>Cómo pagar menos y en qué horas consumir</h2>
+      <p>Con el PVPC, el mismo kWh no cuesta lo mismo a todas horas. En el último mes, el kWh salió de media a {kwhCt(pa.valle)} céntimos en valle (de 0:00 a 8:00 y todo el fin de semana) y a {kwhCt(pa.punta)} en punta (de 10:00 a 14:00 y de 18:00 a 22:00), con impuestos. Lo que se puede programar debe ir a valle:</p>
+      <ol>
+        <li><strong>El termo eléctrico, con temporizador de madrugada.</strong> En el ejemplo de la pareja son 152 kWh al mes que pueden caer casi enteros en valle.</li>
+        <li><strong>Lavadora, lavavajillas y secadora con inicio diferido</strong>, de noche o el fin de semana. Mira las <a href="/guias/mejores-horas-poner-lavadora/">mejores horas para poner la lavadora</a>.</li>
+        <li><strong>Ajusta la potencia contratada</strong> a lo que de verdad usas a la vez; es la parte fija de la factura.</li>
+        <li><strong>Revisa el frigorífico</strong>: uno antiguo puede gastar 400 kWh al año y uno eficiente unos 100. Tienes las cuentas en <a href="/guias/cuanto-gasta-frigorifico/">cuánto gasta un frigorífico</a>.</li>
+        <li><strong>Desenchufa lo que no usas</strong>: el standby fue el 6,6 % del consumo en el estudio del IDAE, más que el horno.</li>
+      </ol>
+      <p>Para decidir el momento exacto de cada día, consulta el <a href="/">precio de la luz por horas</a> o el <a href="/precio-luz-manana/">precio de mañana</a>, que se publica por la tarde.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
+<style>
+  .tabla-coste { overflow-x: auto; margin: 16px 0 8px; }
+  .tabla-coste table { min-width: 560px; }
+  .tabla-coste caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+  .nota { font-size: 0.88rem; }
+</style>

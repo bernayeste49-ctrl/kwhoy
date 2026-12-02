@@ -7,14 +7,19 @@ import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
+import { REGULADO } from '../../lib/tarifas.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const fam = (5.5 + 1.4) * 30;
+const e0 = (v: number) => Math.round(v).toLocaleString('es-ES');
 const path = '/guias/cuanto-gasta-termo-electrico/';
 const title = 'Cuánto gasta un termo eléctrico al día y al mes (50, 80 y 100 litros)';
 const description = 'Cuántos kWh gasta un termo eléctrico al calentar el agua y al mantenerla caliente, cuánto cuesta al mes según las personas de la casa y cómo programarlo en las horas baratas.';
 const faqs = [
   ['¿Es mejor tener el termo siempre encendido o encenderlo solo cuando hace falta?', 'Un termo encendido pierde calor todo el día, aunque nadie use agua. Programarlo con un temporizador para que caliente en horas valle (de madrugada) y apagado el resto evita pagar esas pérdidas en las horas caras.'],
   ['¿A qué temperatura pongo el termo?', 'A 60 °C. Por encima pierdes más calor sin ganar nada; por debajo, el agua tibia puede favorecer la legionela.'],
+  ['¿Compensa un termo con bomba de calor?', 'En el análisis de la OCU, un termo con bomba de calor gastó 527 kWh al año frente a unos 1.500 de media de los termos eléctricos. Cuesta unos 500 € más, que según la OCU se recuperan a partir del cuarto año.'],
   ['¿Cuánto tarda en calentar un termo de 80 litros?', 'Con la resistencia habitual de 1.500 W, unas 2 horas y cuarto partiendo de agua fría.'],
 ];
 ---
@@ -24,6 +29,9 @@ const faqs = [
     ['Endesa: cuánta energía consume un termo eléctrico', 'https://www.endesa.com/es/blog/blog-de-endesa/consejos-de-ahorro/cuanta-energia-consume-termo-electrico'],
     ['OCU: guía de compra de termos eléctricos', 'https://www.ocu.org/vivienda-y-energia/calefaccion/guia-de-compra/guia-compra-termos-electricos'],
     ['Selectra: temperatura del termo y legionela', 'https://selectra.es/energia/noticias/termo-electrico-2026-temperatura-grados-legionela'],
+    ['OCU: termo con bomba de calor frente a termos eléctricos (consumo anual medido)', 'https://www.ocu.org/vivienda-y-energia/calefaccion/noticias/termo-ariston-lydos-hybrid'],
+    ['Reglamento Delegado (UE) 812/2013: etiquetado energético de calentadores de agua', 'https://www.boe.es/doue/2013/239/L00083-00135.pdf'],
+    ['elDiario.es: calentadores eléctricos instantáneos, ventajas e inconvenientes', 'https://www.eldiario.es/consumoclaro/calentadores-electricos-tanque-ventajas-e-inconvenientes_1_6296074.html'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
     <p class="lead">El termo es uno de los aparatos que más pesan en la factura: calentar el agua de una persona cuesta casi 2 kWh al día, y un termo de 80 litros pierde además unos 1,3-1,5 kWh diarios solo por estar caliente. <strong>Programarlo para que caliente de madrugada</strong> es el ahorro más fácil.</p>
@@ -53,6 +61,27 @@ const faqs = [
         </tbody>
       </table>
       <p>Según la guía de compra de la OCU. Un termo más grande de lo necesario pierde más calor sin darte nada a cambio.</p>
+
+      <h2>Ejemplo: una familia de tres con termo de 100 litros</h2>
+      <p>Con las cifras de arriba, una familia de tres personas gasta unos 5,5 kWh al día en calentar el agua de sus duchas, fregados y lavabos. A eso hay que sumar las pérdidas del depósito, que en un termo de 80 litros rondan 1,4 kWh diarios y en uno de 100 litros algo más. En total, unos 6,9 kWh al día como mínimo: <strong>{e0(fam)} kWh al mes</strong>, cerca de lo que consume en electricidad un hogar medio entero (unos 290 kWh al mes, según el IDAE).</p>
+      <p>Lo que se paga por esos kWh depende de cuándo caliente el termo. Con los precios medios del último mes, si todo ese consumo cayera en horas valle saldría por unos {e0(fam * pa.valle * tax)} € al mes; repartido a lo largo del día, por unos {e0(fam * pa.media * tax)} €; y si coincidiera con las horas punta, por unos {e0(fam * pa.punta * tax)} €. Un termo sin programar no cae entero en punta, porque recalienta cada vez que alguien abre el grifo, pero sin temporizador buena parte de ese recalentado acaba cayendo en horas llano y punta. Para ver el peso del termo frente al resto de la casa, tienes la guía de <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+
+      <h2>Termo eléctrico, termo con bomba de calor o calentador instantáneo</h2>
+      <p>El <strong>termo eléctrico de acumulación</strong> es el de siempre: un depósito aislado con una resistencia que mantiene el agua caliente. Es barato de comprar y fácil de instalar, pero gasta un kWh de luz por cada kWh de calor que da, y pierde calor todo el día. En el análisis de la OCU, los termos eléctricos convencionales consumieron entre 1.397 y 1.571 kWh al año, con una media de unos 1.500.</p>
+      <p>El <strong>termo con bomba de calor</strong> parece un termo normal con una pequeña máquina de aire acondicionado encima. Saca calor del aire de la habitación y lo pasa al agua, así que necesita mucha menos electricidad. El modelo que analizó la OCU consumió 527 kWh al año, un 65 % menos que la media de los eléctricos. A cambio costaba unos 700 € frente a los 200 € de un termo convencional; la OCU calculó que la diferencia se recupera a partir del cuarto año. Tiene inconvenientes: ocupa más, hace algo de ruido y enfría el cuarto donde está, por lo que encaja mejor en un lavadero o un garaje que en un armario de la cocina.</p>
+      <p>El <strong>calentador eléctrico instantáneo</strong> no tiene depósito: calienta el agua mientras pasa. No sufre pérdidas en espera, pero para dar una ducha decente necesita entre 6 y 20 kW, mucho más de lo que tiene contratado un hogar normal, y muchos modelos piden instalación trifásica. Los de 3,5 kW, que sí caben en una instalación doméstica, solo sirven bien para un lavabo o un fregadero.</p>
+
+      <h2>Qué dice la etiqueta energética de un termo</h2>
+      <p>Los termos llevan etiqueta energética obligatoria en la UE desde 2015, regulada por el Reglamento 812/2013. La clase depende de la eficiencia de calentamiento de agua para un perfil de uso (las letras S, M, L o XL de la etiqueta indican el tamaño de consumo para el que se ha medido). Lo importante es que para un termo de perfil M la clase A+ exige una eficiencia de al menos el 100 %, algo imposible para un aparato que calienta con una resistencia. Por eso <strong>ningún termo eléctrico convencional pasa de la clase A</strong>. Las clases A+ y superiores quedan para los de bomba de calor y los sistemas solares.</p>
+      <p>Cuando compares dos termos eléctricos del mismo tamaño, fíjate además en el consumo anual en kWh que aparece en la etiqueta o la ficha de producto, y en las pérdidas en espera si el fabricante las da: entre dos modelos de la misma clase, el que mejor aísla puede ahorrar decenas de kWh al año.</p>
+
+      <h2>Errores habituales con el termo</h2>
+      <ul>
+        <li><strong>Un temporizador que corta demasiado pronto.</strong> Un termo de 80 litros con resistencia de 1.500 W necesita unas 2 horas y cuarto para calentar desde frío. Si el temporizador solo le deja una hora de madrugada, por la mañana tendrás agua tibia y el termo volverá a calentar en plena hora punta.</li>
+        <li><strong>Subir el termostato para «tener más agua».</strong> Por encima de 60 °C las pérdidas crecen y la cal se acumula antes en la resistencia. Si te quedas corto de agua caliente, el problema suele ser el tamaño del termo, no la temperatura.</li>
+        <li><strong>Dejarlo encendido durante las vacaciones.</strong> Mantener 80 litros a 60 °C una semana sin usarlos son unos 10 kWh perdidos. Apágalo al irte y, al volver, deja que caliente hasta 60 °C antes de ducharte.</li>
+        <li><strong>Instalar un termo más grande «por si acaso».</strong> Un depósito de 150 litros para dos personas pierde más calor cada día que uno de 80, y ese calor se paga aunque nadie lo use.</li>
+      </ul>
 
       <h2>Cómo pagar menos por el agua caliente</h2>
       <ol>
