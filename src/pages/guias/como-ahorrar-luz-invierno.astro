@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+
+// Ejemplo: piso con radiador de aceite en el salón y radiador en el dormitorio
+const salon = 1.5 * 5 * 0.6 * 30; // 1.500 W, 5 h/día, termostato ≈60 % del tiempo, 30 días
+const dormitorio = 1.0 * 2 * 30; // 1.000 W, 2 h antes de dormir
+const antes = salon + dormitorio;
+const salon20 = salon * (1 - 0.07 * 2); // dos grados menos, ≈7 % por grado (IDAE)
+const manta = 0.1 * 2 * 30; // manta de 100 W, 2 h
+const despues = salon20 + manta;
+const conSplit = salon20 / 3.5 + manta; // mismo calor con bomba de calor, rendimiento 3,5
+
+const path = '/guias/como-ahorrar-luz-invierno/';
+const title = 'Cómo ahorrar luz en invierno: temperatura, aparatos y horas baratas';
+const description = 'Qué hace subir la factura de la luz en invierno, cuánto cuesta una hora de calor con cada aparato, a qué temperatura poner la calefacción y un ejemplo con números de cuánto se ahorra.';
+const faqs = [
+  ['¿A qué temperatura conviene poner la calefacción?', 'El IDAE considera suficiente entre 19 y 21 °C de día y entre 15 y 17 °C en los dormitorios por la noche. Cada grado de más aumenta el consumo en torno a un 7 %.'],
+  ['¿Es mejor dejar la calefacción encendida todo el día al mínimo?', 'Por lo general, no. El IDAE recomienda apagarla por la noche salvo en zonas muy frías, y el programa Hogares Verdes del MITECO indica que se gasta menos apagándola por la noche o al salir que manteniéndola encendida. Con suelo radiante o aerotermia de baja temperatura conviene seguir las indicaciones del instalador, porque tardan más en recuperar.'],
+  ['¿Qué aparato eléctrico calienta más barato?', 'La bomba de calor (un split con modo calor o la aerotermia), que da de 2 a 4 kWh de calor por cada kWh de luz según el IDAE. Para calentar solo a una persona, una manta eléctrica o un brasero gastan mucho menos que cualquier radiador.'],
+  ['¿Cuánto tiempo hay que ventilar en invierno?', 'Unos 10 minutos bastan para renovar el aire de una habitación, según el IDAE. Mejor con la calefacción apagada y abriendo del todo, que dejar una ventana entornada durante horas.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cómo ahorrar luz en invierno</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['IDAE: Guía práctica de la energía. Consumo eficiente y responsable', 'https://www.idae.es/sites/default/files/documentos/Guia-de-la-energia-idae/Guia_Energia_2007.pdf'],
+    ['MITECO (CENEAM, Hogares Verdes): ahorrar calefacción, cinco medidas efectivas y baratas', 'https://www.miteco.gob.es/ca/ceneam/carpeta-informativa-del-ceneam/novedades/ahorrar-calefaccion-medidas-efectivas-baratas.html'],
+    ['OCU: 5 claves para ahorrar en calefacción', 'https://www.ocu.org/vivienda-y-energia/calefaccion/consejos/5-claves-para-ahorrar-en-calefaccion'],
+    ['OCU: termostatos inteligentes (nota de prensa, enero de 2025)', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2025/termostatos140125'],
+    ['OCU: alargadores, cómo elegirlos y usarlos sin riesgo', 'https://www.ocu.org/vivienda-y-energia/gas-luz/consejos/alargadores-como-elegir'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">En invierno la factura de la luz sube sobre todo en las casas que se calientan con electricidad. <strong>Lo que más ahorra es elegir bien con qué calientas y a cuántos grados</strong>: cada grado de más en el termostato supone en torno a un 7 % más de consumo, y un radiador gasta tres o cuatro veces más que una bomba de calor para dar el mismo calor.</p>
+
+    <section class="prose">
+      <h2>Por qué la factura sube en invierno</h2>
+      <p>La calefacción es, con diferencia, lo que más energía gasta en una vivienda española durante los meses fríos. El programa Hogares Verdes del Ministerio para la Transición Ecológica cita un estudio de 600 viviendas en el que la calefacción suponía el 63 % del consumo energético del hogar. Si esa calefacción es eléctrica, todo ese gasto aparece en la factura de la luz.</p>
+      <p>No todos los aparatos eléctricos calientan igual. Un radiador de aceite, un emisor térmico, un calefactor de aire o un toallero tienen dentro una resistencia: convierten cada kWh de luz en 1 kWh de calor, ni más ni menos. La bomba de calor (un aire acondicionado con modo calor o una instalación de aerotermia) no fabrica el calor, lo saca del aire de la calle; según el IDAE, por cada kWh de electricidad transfiere entre 2 y 4 kWh de calor. Por eso el propio IDAE considera que los radiadores y convectores eléctricos no son aconsejables como calefacción principal desde el punto de vista de la eficiencia.</p>
+      <p>Hay un segundo factor: las horas. Con el PVPC, el kWh cuesta bastante más de 18:00 a 22:00 de lunes a viernes, justo cuando se vuelve a casa y se enciende la calefacción. Ese solapamiento entre frío y periodo punta es lo que hace que el mismo radiador cueste más en una tarde de diario que un sábado.</p>
+    </section>
+
+    <CosteTabla caption="Cuánto cuesta una hora de calor según el aparato" unidad="Por hora" rows={[
+      { n: 'Manta eléctrica de 100 W', kwh: 0.1 },
+      { n: 'Brasero de 400 W bajo la mesa camilla', kwh: 0.4 },
+      { n: 'Emisor térmico de 1.000 W con termostato (≈50 % del tiempo)', kwh: 0.5 },
+      { n: 'Bomba de calor dando 2 kW de calor (rendimiento 3,5)', kwh: 0.57 },
+      { n: 'Radiador de aceite de 1.500 W con termostato (≈60 % del tiempo)', kwh: 0.9 },
+      { n: 'Calefactor de 2.000 W a tope', kwh: 2.0 },
+    ]} />
+    <p class="muted">Cifras de nuestras guías de cada aparato. Un aparato con termostato no está siempre encendido: el porcentaje indica el tiempo que pasa con la resistencia conectada, que cambia mucho según el aislamiento de la casa y el frío que haga.</p>
+
+    <section class="prose">
+      <h2>La temperatura: el ajuste que más ahorra</h2>
+      <p>La guía de la energía del IDAE fija la referencia: entre 19 y 21 °C de día es suficiente para la mayoría de personas, y en los dormitorios basta con 15 a 17 °C por la noche. También da la regla que conviene recordar: <strong>por cada grado que se sube la temperatura, el consumo aumenta aproximadamente un 7 %</strong>. La OCU usa la misma cifra y calcula que pasar de 24 a 21 °C ahorra en torno a un 20 %.</p>
+      <p>No hace falta la misma temperatura en toda la casa. Hogares Verdes propone unos 19-20 °C en el salón, unos 18 °C en la cocina, que ya se calienta al cocinar, y 15-17 °C en dormitorios y pasillos. Con radiadores eléctricos sueltos esto es fácil: cada uno tiene su termostato. En una casa con un único termostato, las válvulas termostáticas en los radiadores de cada cuarto permiten hacer lo mismo.</p>
+      <p>El termostato importa más de lo que parece. Los bimetálicos de los radiadores baratos tienen un margen de error de 1 a 2 °C, según Hogares Verdes; si el tuyo marca «3» pero la habitación está a 23 °C, gastas como si lo tuvieras dos grados más alto. Un termómetro de pared de pocos euros sirve para comprobarlo. Si la calefacción tiene programador, úsalo para bajarla cuando la casa está vacía: la OCU estima que programar esas bajadas y no pasar de 21 °C con gente en casa puede reducir el gasto de calefacción entre un 20 y un 40 %.</p>
+
+      <h2>Un ejemplo con números</h2>
+      <p>Imagina un piso que se calienta solo con electricidad. En el salón hay un radiador de aceite de 1.500 W encendido 5 horas cada tarde con el termostato a unos 22 °C; como el termostato lo corta a ratos, la resistencia está conectada en torno al 60 % del tiempo. Además, antes de dormir se enciende un radiador de 1.000 W en el dormitorio durante 2 horas.</p>
+      <ul>
+        <li><strong>Situación de partida:</strong> {n0(salon)} kWh al mes en el salón y {n0(dormitorio)} en el dormitorio, {n0(antes)} kWh en total. Al precio medio del PVPC del último mes, con impuestos, son <strong>{eur(antes)} €</strong> de energía al mes.</li>
+        <li><strong>Bajar el salón a 20 °C y cambiar el radiador del dormitorio por una manta eléctrica de 100 W:</strong> el salón baja a unos {n0(salon20)} kWh (dos grados menos, con la regla del 7 % por grado) y la cama se calienta con {n0(manta)} kWh. Total: {n0(despues)} kWh, <strong>{eur(despues)} €</strong>.</li>
+        <li><strong>Si además el salón tiene un split con bomba de calor</strong> y se usa en lugar del radiador, el mismo calor cuesta unos {n0(salon20 / 3.5)} kWh. Total: {n0(conSplit)} kWh, <strong>{eur(conSplit)} €</strong>.</li>
+      </ul>
+      <p>Son cálculos aproximados: el consumo real depende del clima, del aislamiento y de lo grande que sea el salón. Lo que el ejemplo muestra bien es el orden de las medidas. Ajustar el termostato y calentar a la persona en lugar de la habitación entera son gratis o casi; cambiar de aparato es lo que más ahorra, pero cuesta dinero. A todo esto hay que sumar la parte fija de la factura, que no cambia con estas medidas: la tienes explicada en <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+
+      <h2>Que el calor no se escape</h2>
+      <p>Según el IDAE, entre el 25 y el 30 % de las necesidades de calefacción de una vivienda se deben a pérdidas de calor por las ventanas. Tres cosas ayudan sin obras:</p>
+      <ol>
+        <li><strong>Cierra persianas y cortinas al anochecer.</strong> El IDAE lo recomienda expresamente para evitar pérdidas de calor por la noche. Durante el día, en cambio, sube las persianas de las ventanas al sol: entra calor gratis.</li>
+        <li><strong>Tapa las rendijas.</strong> Burletes, silicona o masilla en marcos que dejan pasar aire son, según la misma guía, la forma más sencilla y barata de reducir las infiltraciones. Una forma rápida de encontrarlas: acerca la mano o una vela apagada humeando al marco en un día de viento.</li>
+        <li><strong>Ventila poco y bien.</strong> Diez minutos con las ventanas abiertas de par en par bastan para renovar el aire de una habitación. Mejor hacerlo con la calefacción apagada y, si puedes, abriendo a la vez ventanas de lados opuestos de la casa. Dejar una ventana entornada toda la mañana enfría paredes y muebles, y luego cuesta mucho más recuperar la temperatura.</li>
+      </ol>
+      <p>Si vas a cambiar ventanas, el doble acristalamiento o la doble ventana reducen prácticamente a la mitad la pérdida de calor a través de ellas, según el IDAE.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Creer en el radiador «de bajo consumo».</strong> Un emisor térmico o un radiador «inteligente» de 1.000 W gasta 1 kWh por hora mientras la resistencia está encendida, igual que cualquier otro de 1.000 W. Lo que cambia es el termostato y la programación, no la física. Lo explicamos en <a href="/guias/cuanto-gasta-calefaccion-electrica/">cuánto gasta la calefacción eléctrica</a>.</li>
+        <li><strong>Subir el termostato a tope para calentar antes.</strong> Un radiador con termostato calienta igual de rápido a 20 que a 26 °C; la diferencia es que a 26 no se para hasta que la habitación está demasiado caliente.</li>
+        <li><strong>Enchufar estufas en regletas.</strong> La OCU incluye los calefactores eléctricos entre los aparatos que no deben conectarse a una regleta: la mayoría de las regletas comunes aguantan entre 1.200 y 2.000 W, y un calefactor puede llegar a 2.000 W él solo. Enchúfalo directamente a la pared.</li>
+        <li><strong>Que salte el limitador de potencia.</strong> Un calefactor de 2.000 W, el horno y la lavadora a la vez superan con facilidad los 4,6 kW que tienen contratados muchas casas. Antes de subir la potencia, que encarece todos los meses del año, prueba a no coincidir aparatos grandes. Lo detallamos en <a href="/guias/bajar-potencia-contratada/">cómo cambiar la potencia contratada</a>.</li>
+        <li><strong>Olvidar el agua caliente.</strong> Con termo eléctrico, en invierno el agua de la red llega más fría y el termo necesita más energía para calentarla. Programar el termo para que caliente de madrugada suele ahorrar más que muchos trucos de calefacción: mira <a href="/guias/cuanto-gasta-termo-electrico/">cuánto gasta un termo eléctrico</a>.</li>
+      </ul>
+    </section>
+
+    <PerfilHorario horas={3} aparato="la calefacción eléctrica" />
+
+    <section class="prose">
+      <h2>Las horas: qué se puede mover y qué no</h2>
+      <p>La calefacción hace falta cuando hace frío y hay gente en casa, así que no siempre se puede mover a la franja barata. Pero hay margen. Si tienes bomba de calor, puedes encenderla un poco antes, en el llano de 14:00 a 18:00, que suele salir más barato que la punta de 18:00 a 22:00 (compruébalo en el gráfico de arriba), para que la casa esté templada al llegar la punta y, a partir de ahí, mantenerla con poca potencia. Los sábados, domingos y festivos nacionales son periodo valle todo el día: es el momento de calentar más a fondo, poner la secadora o el deshumidificador para secar la ropa.</p>
+      <p>Lo que sí se puede mover casi siempre son los aparatos que no dan calor a las personas: el termo, la lavadora, el lavavajillas y la secadora. Los horarios exactos de cada periodo están en <a href="/guias/horarios-punta-llano-valle/">horarios punta, llano y valle</a>, y el precio de cada hora, en el <a href="/precio-luz-manana/">precio de la luz de mañana</a>.</p>
+
+      <h2>Guías de cada aparato de invierno</h2>
+      <ul>
+        <li><a href="/guias/cuanto-gasta-calefaccion-electrica/">Calefacción eléctrica</a>: radiador, calefactor, emisor o bomba de calor.</li>
+        <li><a href="/guias/cuanto-gasta-aerotermia/">Aerotermia</a>: consumo al mes según el tamaño de la casa.</li>
+        <li><a href="/guias/cuanto-gasta-manta-electrica/">Manta eléctrica</a> y <a href="/guias/cuanto-gasta-brasero-electrico/">brasero</a>: calentar a la persona, no la habitación.</li>
+        <li><a href="/guias/cuanto-gasta-toallero-electrico/">Toallero eléctrico</a>: cuánto gasta y cómo programarlo.</li>
+        <li><a href="/guias/cuanto-gasta-deshumidificador/">Deshumidificador</a> y <a href="/guias/cuanto-gasta-secadora/">secadora</a>: secar la ropa cuando no se puede tender fuera.</li>
+      </ul>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

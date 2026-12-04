@@ -9,7 +9,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gasta la aerotermia en una casa (cuanto-gasta-aerotermia)
 - [x] Cuánto gasta una plancha de ropa (y centro de planchado) (cuanto-gasta-plancha)
 - [x] Cuánto gasta una casa al mes de luz (media en España y por tamaño) (cuanto-gasta-una-casa-al-mes-de-luz)
-- [ ] Cómo ahorrar luz en invierno (resumen enlazando las guías de calefacción)
+- [x] Cómo ahorrar luz en invierno (resumen enlazando las guías de calefacción) (como-ahorrar-luz-invierno)
 
 ## Todo el año: aparatos
 - [ ] Cuánto gasta un lavavajillas

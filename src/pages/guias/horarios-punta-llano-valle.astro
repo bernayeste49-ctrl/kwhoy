@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import GuideMeta from '../../components/GuideMeta.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { periodAverages, FESTIVOS, longDate, madridDate } from '../../lib/prices.js';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import { periodAverages, hourlyProfile, FESTIVOS, longDate, madridDate } from '../../lib/prices.js';
 import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
@@ -12,6 +13,19 @@ const k = (v) => (v * tax).toLocaleString('es-ES', { minimumFractionDigits: 3, m
 const hoy = madridDate();
 const year = hoy.slice(0, 4);
 const festivos = [...FESTIVOS].filter((d) => d.startsWith(year) || d.startsWith(String(+year + 1))).filter((d) => d >= hoy).slice(0, 8);
+// Ejemplo: mover consumo de punta a valle
+const eur = (v) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const termoMes = 5.5 * 30; // agua caliente de una familia de 3 (guía del termo)
+const ahorroTermo = termoMes * (pa.punta - pa.valle) * tax;
+const ahorro100 = 100 * (pa.punta - pa.valle) * tax;
+const ratioPV = pa.punta / pa.valle;
+// Hora más barata de los laborables y su periodo
+const pr = hourlyProfile(30);
+let hMin = -1;
+pr.lab.forEach((v, h) => { if (v != null && (hMin < 0 || v < pr.lab[hMin])) hMin = h; });
+const perMin = hMin < 0 ? null : hMin < 8 ? 'valle' : (hMin >= 10 && hMin < 14) || (hMin >= 18 && hMin < 22) ? 'punta' : 'llano';
+const hh = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+const ct = (v) => (v * tax * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 });
 const path = '/guias/horarios-punta-llano-valle/';
 const title = 'Horarios de la luz: periodos punta, llano y valle (tarifa 2.0TD)';
 const description = 'A qué hora empieza y acaba cada periodo de la luz (punta, llano y valle), qué pasa los fines de semana y festivos, y cuánto cuesta el kWh en cada uno ahora mismo.';
@@ -26,6 +40,8 @@ const faqs = [
   <GuideMeta updated={pa.hasta} sources={[
     ['MITECO: peajes y cargos, periodos horarios 2.0TD', 'https://www.miteco.gob.es/es/energia/energia-electrica/electricidad/peajes.html'],
     ['CNMC: Circular 3/2020 de peajes de transporte y distribución', 'https://www.boe.es/buscar/act.php?id=BOE-A-2020-1066'],
+    ['La Moncloa: el 1 de junio entra en vigor la nueva factura eléctrica (5 de mayo de 2021)', 'https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transicion-ecologica/Paginas/2021/050521-factura_electrica.aspx'],
+    ['CNMC: nota de prensa sobre la Circular 3/2020 de peajes', 'https://www.cnmc.es/sites/default/files/editor_contenidos/Notas%20de%20prensa/2020/20200124%20NP%20Circular%20peajes%20electricidad%20%203_2020.pdf'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
     <p class="lead">En casi todas las casas (potencia de hasta 15 kW, tarifa de acceso 2.0TD), el día se divide en tres periodos con precios distintos. Los horarios son los mismos todo el año en la península.</p>
@@ -57,6 +73,36 @@ const faqs = [
       <h2>Próximos festivos nacionales con todo el día en valle</h2>
       <ul>{festivos.map((d) => <li>{longDate(d)}</li>)}</ul>
       <p class="muted">Cuando un festivo nacional cae en domingo, el día ya es valle de por sí.</p>
+
+      <h2>De dónde salen estos horarios</h2>
+      <p>Los tres periodos existen desde el 1 de junio de 2021. Antes, la mayoría de hogares tenía un peaje de acceso igual a cualquier hora (la tarifa 2.0A) y solo quien pedía discriminación horaria (2.0DHA) pagaba peajes distintos de día y de noche. La CNMC cambió la estructura de los peajes con la Circular 3/2020 e introdujo la discriminación horaria en todos ellos, siguiendo la normativa europea. La razón es la red: los cables y transformadores se dimensionan para las horas de más demanda, y si parte del consumo se mueve a horas tranquilas hacen falta menos inversiones, que pagamos todos en la factura.</p>
+      <p>El cambio fue automático. A quien no pidió nada se le aplicó la misma potencia que tenía contratada en los dos periodos de potencia, y desde entonces se puede contratar una potencia distinta para el valle.</p>
+
+      <h2>Un ejemplo: cuánto vale mover consumo de punta a valle</h2>
+      <p>Con el PVPC del último mes, el kWh en punta ha costado de media {k(pa.punta)} € y en valle {k(pa.valle)} €, impuestos incluidos: {ratioPV.toLocaleString('es-ES', { maximumFractionDigits: 1 })} veces más en punta. Cada 100 kWh que pasan de punta a valle ahorran unos <strong>{eur(ahorro100)} €</strong>.</p>
+      <p>Un caso concreto es el termo eléctrico. Calentar el agua de una familia de tres personas gasta unos 5,5 kWh al día, unos {Math.round(termoMes)} kWh al mes. Si el termo calienta cuando se vacía, por ejemplo después de las duchas de la mañana o al volver a casa por la tarde, buena parte de ese consumo cae en punta. Con un temporizador que solo le deje calentar de madrugada, todo pasa a valle: la diferencia ronda los <strong>{eur(ahorroTermo)} € al mes</strong> comparado con calentarlo entero en punta. La lavadora o el lavavajillas mueven menos energía, pero el principio es el mismo y basta con usar el inicio diferido.</p>
+      <p>Lo que no se puede mover, como la nevera, la cocina a la hora de comer o la luz por la noche, no merece obsesión. El ahorro está en los aparatos grandes que esperan sin problema unas horas.</p>
+    </section>
+
+    <PerfilHorario horas={2} aparato="los aparatos que se pueden programar" />
+
+    <section class="prose">
+      <h2>Con el PVPC, valle no siempre es la hora más barata</h2>
+      <p>Los periodos solo fijan la parte regulada del precio, los peajes y cargos. En el PVPC se suma además el precio del mercado mayorista, que cambia cada hora y que baja mucho cuando hay mucha producción solar.</p>
+      {hMin >= 0 && (
+        <p>En los laborables del último mes, la hora más barata de media ha sido la de las <strong>{hh(hMin)}</strong> ({ct(pr.lab[hMin])} cént./kWh), que cae en periodo {perMin}. {perMin === 'valle'
+          ? 'Ahora mismo la madrugada sigue siendo lo más barato, pero en primavera y verano es habitual que algunas horas del mediodía o de primera hora de la tarde le hagan la competencia.'
+          : 'Es decir, hay horas fuera del valle que salen tan baratas o más que la madrugada, sobre todo en los días soleados. Por eso conviene mirar el precio del día antes de programar un aparato grande.'}</p>
+      )}
+      <p>Si tienes una tarifa de mercado libre con precio fijo por periodo, esto no te afecta: lo único que cuenta es en qué periodo cae cada kWh. Y si tu tarifa tiene un precio único las 24 horas, cambiar de hora no te ahorra nada en euros, aunque sí ayuda a la red.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Pensar que el valle dura hasta las 9 o las 10.</strong> A las 08:00 en punto empieza el llano en los laborables. Un programa de lavadora de dos horas que empieza a las 7:00 pasa la mitad del tiempo en llano.</li>
+        <li><strong>Dar por hecho que el viernes por la noche ya es fin de semana.</strong> De 22:00 a 00:00 del viernes es llano; el valle de fin de semana empieza a las 00:00 del sábado y dura hasta las 08:00 del lunes.</li>
+        <li><strong>Contar con los festivos de tu comunidad.</strong> Solo los festivos nacionales no sustituibles son valle todo el día. El día de tu comunidad autónoma o las fiestas locales se facturan como un laborable.</li>
+        <li><strong>Confundir los periodos de energía con los de potencia.</strong> La potencia solo tiene dos periodos: P1 agrupa punta y llano (de 08:00 a 00:00 los laborables) y P2 es el valle.</li>
+      </ul>
 
       <h2>Cómo aprovecharlo</h2>
       <ol>
