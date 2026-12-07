@@ -12,7 +12,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cómo ahorrar luz en invierno (resumen enlazando las guías de calefacción) (como-ahorrar-luz-invierno)
 
 ## Todo el año: aparatos
-- [ ] Cuánto gasta un lavavajillas
+- [x] Cuánto gasta un lavavajillas (cuanto-gasta-lavavajillas)
 - [ ] Cuánto gasta una lavadora por lavado (complementa la de mejores horas)
 - [ ] Cuánto gasta una televisión
 - [ ] Cuánto gasta un ordenador, una consola y el router

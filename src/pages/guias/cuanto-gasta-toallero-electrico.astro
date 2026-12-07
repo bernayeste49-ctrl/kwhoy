@@ -6,9 +6,18 @@ import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number, p = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+// Ejemplo: toallero de 500 W de noviembre a marzo (150 días)
+const dias = 150;
+const programado = 0.5 * 1.5 * dias; // 1 h 30 min al día repartida antes de las duchas
+const siempre = 6 * dias;            // 24 h con termostato (≈50 % del tiempo)
+const ventilador = 1.0 * 0.25 * dias; // 15 min al día de ventilador de 1.000 W
 const path = '/guias/cuanto-gasta-toallero-electrico/';
 const title = 'Cuánto gasta un toallero eléctrico al día y al mes';
 const description = 'Consumo de un toallero eléctrico de 300, 500 o 750 W según las horas que esté encendido, cuánto cuesta con el precio actual de la luz y cómo programarlo para pagar menos.';
@@ -23,6 +32,7 @@ const faqs = [
   <GuideMeta updated={pa.hasta} sources={[
     ['Selectra: consumo de un toallero eléctrico encendido todo el día', 'https://selectra.es/energia/noticias/toallero-electrico-2026-consumo-encendido-dia'],
     ['Tarifa Luz Hora: cuánto gasta un toallero eléctrico al mes', 'https://tarifaluzhora.es/noticias/toallero-electrico-2026-consumo-mes-encendido'],
+    ['BOE: Reglamento Electrotécnico de Baja Tensión (ITC-BT-27, baños)', 'https://boe.es/buscar/pdf/2002/BOE-A-2002-18099-consolidado.pdf'],
     ['IDAE: Guía práctica de la energía', 'https://www.idae.es/sites/default/files/documentos/Guia-de-la-energia-idae/Guia_Energia_2007.pdf'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
@@ -43,6 +53,32 @@ const faqs = [
     <section class="prose">
       <h2>Qué potencia tiene cada toallero</h2>
       <p>Los modelos pequeños, pensados sobre todo para secar toallas, rondan los 100-200 W. Para calentar además el baño, lo habitual son 300, 500 o 750 W, y algunos fabricantes los recomiendan para baños de unos 3, 5 y 7,5 m² respectivamente. Algunos añaden un ventilador de unos 1.000 W para calentar rápido: una hora al día de ventilador suma unos 30 kWh al mes por sí solo. Mira la potencia en la etiqueta o en la ficha del modelo y multiplícala por las horas de uso: 500 W durante 2 horas son 1 kWh.</p>
+
+      <h2>Un ejemplo con números: un invierno con el toallero</h2>
+      <p>Un baño de unos 5 m² con un toallero de 500 W y tres personas que se duchan por la mañana. La calefacción del baño se usa de noviembre a marzo, unos {dias} días. Con el precio medio del PVPC del último mes, impuestos incluidos:</p>
+      <ul>
+        <li><strong>Programado</strong> una hora y media al día, justo antes y durante las duchas: unos {n0(programado)} kWh en todo el invierno, unos {eur(programado)} €.</li>
+        <li><strong>Encendido día y noche</strong> con el termostato, suponiendo que la resistencia trabaja la mitad del tiempo: unos {n0(siempre)} kWh, unos {eur(siempre)} €. Es ocho veces más por tener el baño caliente a horas en que nadie lo usa.</li>
+        <li><strong>Con ventilador de 1.000 W</strong> un cuarto de hora al día para calentar rápido: suma unos {n0(ventilador)} kWh, unos {eur(ventilador)} € más.</li>
+      </ul>
+      <p>La hora también cuenta. Las duchas de la mañana entre semana suelen caer en periodo llano (de 8:00 a 10:00), y las de la tarde, en punta. Si el toallero solo calienta en valle, cada kWh cuesta unos {eur(1, pa.valle)} € en lugar de los {eur(1, pa.punta)} € de la punta, pero eso solo sirve a quien se ducha muy temprano o los fines de semana, cuando todo el día es valle.</p>
+
+      <h2>Dónde se puede instalar: lo que dice el reglamento</h2>
+      <p>El baño es la estancia con más exigencias del Reglamento Electrotécnico de Baja Tensión. Su instrucción ITC-BT-27 divide el baño en volúmenes alrededor de la bañera o la ducha, y el toallero tiene que respetarlos:</p>
+      <ul>
+        <li><strong>Volumen 0 y 1</strong>: el interior de la bañera o el plato y el espacio encima, hasta 2,25 m de altura. Aquí no se puede poner un toallero: el volumen 1 solo admite aparatos como calentadores de agua o bombas de ducha.</li>
+        <li><strong>Volumen 2</strong>: una franja de 0,6 m alrededor del volumen 1. Se admiten calefactores, siempre que tengan al menos protección <strong>IPX4</strong> (resistentes a salpicaduras) y estén protegidos por un diferencial de 30 mA. En este volumen no puede haber enchufes, así que un toallero colocado ahí debe ir conectado de forma fija.</li>
+        <li><strong>Volumen 3</strong>: los 2,4 m siguientes. Ya se permiten enchufes y aparatos, también con diferencial de 30 mA.</li>
+      </ul>
+      <p>En la práctica, conviene comprar un toallero con IPX4 o superior (muchos indican IP24 en la ficha), colocarlo lo más lejos posible de la ducha y que la conexión fija la haga un instalador autorizado. Un toallero enchufado con un alargador o una regleta en el baño es justo lo que el reglamento quiere evitar.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Usarlo como tendedero de ropa.</strong> Secar coladas enteras sobre el toallero obliga a tenerlo horas encendido; si necesitas secar ropa en casa, compara con un <a href="/guias/cuanto-gasta-deshumidificador/">deshumidificador</a> o una secadora.</li>
+        <li><strong>Elegir más potencia de la necesaria</strong> pensando que calentará antes. Con termostato, uno sobredimensionado no gasta menos y aumenta la potencia que pide de golpe junto al resto de aparatos.</li>
+        <li><strong>Olvidar el modo Boost encendido.</strong> Muchos lo apagan solos tras un tiempo, pero no todos: revisa el manual.</li>
+        <li><strong>Encenderlo con la ventana abierta</strong> para ventilar tras la ducha. Ventila primero, unos minutos, y después deja que el toallero seque las toallas.</li>
+      </ul>
 
       <h2>Cómo gastar menos con el toallero</h2>
       <ul>

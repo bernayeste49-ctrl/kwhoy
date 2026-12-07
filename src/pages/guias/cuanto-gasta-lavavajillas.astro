@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number, p = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+
+// Ejemplo: 4 lavados por semana (208 al año)
+const ciclosAno = 208;
+const ecoAno = 0.65 * ciclosAno;   // programa Eco de un modelo eficiente
+const autoAno = 1.2 * ciclosAno;   // automático con suciedad media
+const manoAno = 2.25 * ciclosAno;  // 60 litros a 40 °C con termo eléctrico (OCU: 2-2,5 kWh)
+
+const path = '/guias/cuanto-gasta-lavavajillas/';
+const title = 'Cuánto gasta un lavavajillas por lavado y al mes';
+const description = 'Cuántos kWh gasta un lavavajillas en cada programa (Eco, automático, rápido, intensivo), cuánto cuesta cada lavado con el precio actual de la luz y si sale más barato que fregar a mano.';
+const faqs = [
+  ['¿Cuánto cuesta poner el lavavajillas?', 'Un lavavajillas eficiente gasta unos 0,65 kWh en el programa Eco y entre 0,9 y 1,5 kWh en el automático o el intensivo. La tabla de esta página calcula cuánto cuesta cada programa con el precio de la luz de los últimos 30 días.'],
+  ['¿Por qué el programa Eco dura más y gasta menos?', 'Porque lava a menos temperatura (unos 50 °C) y compensa con más tiempo de remojo. Casi toda la electricidad del lavavajillas se va en calentar el agua, así que bajar la temperatura ahorra más de lo que cuesta alargar el ciclo.'],
+  ['¿Gasta menos fregar a mano?', 'Normalmente no. Según la OCU, fregar a mano con dos senos llenos usa unos 60 litros de agua; un lavavajillas, entre 10 y 15 litros. Si el agua caliente sale de un termo eléctrico, fregar a mano gasta además más luz.'],
+  ['¿Cómo sé cuánto gasta mi lavavajillas?', 'En la etiqueta energética. Desde marzo de 2021 indica los kWh por cada 100 ciclos del programa Eco: divide entre 100 y tienes el consumo de un lavado. Los demás programas aparecen en el manual de instrucciones.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un lavavajillas</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: programa Eco del lavavajillas, ¿ahorra dinero?', 'https://www.ocu.org/electrodomesticos/lavavajillas/noticias/programa-eco-vs-normal'],
+    ['OCU: fregar a mano o con lavavajillas', 'https://www.ocu.org/electrodomesticos/lavavajillas/consejos/fregar-mano-maquina'],
+    ['Endesa: consumo del lavavajillas (datos del IDAE)', 'https://www.endesa.com/es/blog/blog-de-endesa/consejos-de-ahorro/consejos-con-los-que-puedes-ahorrar-luz-y-agua-con-el-lavavajillas'],
+    ['Tarifa Luz Hora: consumo por programa de un lavavajillas Balay', 'https://tarifaluzhora.es/noticias/lavavajillas-2026-eco-rapido-consumo-luz'],
+    ['Siemens: la etiqueta energética de los electrodomésticos', 'https://www.siemens-home.bsh-group.com/es/catalogo-electrodomesticos/etiqueta-energetica-electrodomesticos'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Un lavavajillas moderno gasta <strong>unos 0,65 kWh por lavado en el programa Eco</strong> y entre 0,9 y 1,5 kWh en el automático o el intensivo. Elegir bien el programa y la hora cambia más el coste que la marca del aparato.</p>
+
+    <CosteTabla caption="Coste de un lavado con carga completa" unidad="Por lavado" rows={[
+      { n: 'Eco 50 °C (unas 3 h 30 min)', kwh: 0.65, mes: 17 },
+      { n: 'Rápido 45 °C, media carga (30 min)', kwh: 0.8, mes: 17 },
+      { n: 'Automático, suciedad ligera', kwh: 0.9, mes: 17 },
+      { n: 'Programa de 1 hora', kwh: 1.3, mes: 17 },
+      { n: 'Intensivo 70 °C', kwh: 1.4, mes: 17 },
+      { n: 'Automático, mucha suciedad', kwh: 1.5, mes: 17 },
+    ]} />
+    <p class="muted">Al mes: 4 lavados por semana. Los kWh son los que publica Balay para un modelo de 60 cm de gama media; el de tu lavavajillas está en la etiqueta (programa Eco) y en el manual (resto de programas).</p>
+
+    <PerfilHorario horas={3} aparato="el lavavajillas" />
+
+    <section class="prose">
+      <h2>Por qué gasta lo que gasta</h2>
+      <p>Un lavavajillas tiene dos consumos: el motor de la bomba, que impulsa el agua por los brazos aspersores, y la resistencia, que calienta esa agua y luego ayuda a secar. La resistencia es la que manda. Según los datos del IDAE que recoge Endesa, <strong>el 85 % de la electricidad se va en calentar el agua</strong> y solo el 15 % en los motores.</p>
+      <p>De ahí salen casi todas las reglas de ahorro. Cada grado de temperatura del agua y cada litro que haya que calentar cuentan; el tiempo que dure el ciclo cuenta mucho menos, porque mientras la máquina deja la vajilla en remojo apenas consume. Por eso un ciclo de tres horas y media puede gastar la mitad que uno de una hora.</p>
+      <p>En una casa media española, el lavavajillas consume unos 245 kWh al año, según ese mismo informe del IDAE sobre consumos del sector residencial. Es una cifra que depende mucho de cuántas veces se pone y con qué programa, como se ve más abajo.</p>
+
+      <h2>Qué gasta cada programa</h2>
+      <p>Los consumos de la tabla son los de un modelo concreto, pero el orden se repite en casi todos los lavavajillas:</p>
+      <ul>
+        <li><strong>Eco.</strong> Es el programa de referencia de la etiqueta energética y el más eficiente para vajilla con suciedad normal. Lava a unos 50 °C y alarga el remojo. La OCU calculó, con 600 modelos de su base de datos, que gasta de media 0,45 kWh y 4,5 litros menos por lavado que el programa principal, y que dura unos 63 minutos más.</li>
+        <li><strong>Automático.</strong> Unos sensores miden la turbidez del agua y ajustan temperatura y tiempo. Con poca suciedad se acerca al Eco; con mucha, puede gastar más del doble.</li>
+        <li><strong>Rápido.</strong> Acaba en media hora, pero para lavar en tan poco tiempo calienta el agua deprisa. En el modelo de la tabla gasta 0,8 kWh con media carga: más que un Eco con la máquina llena. Dos rápidos seguidos para la misma vajilla rondan los 1,6 kWh.</li>
+        <li><strong>Intensivo.</strong> Sube a unos 70 °C para ollas, bandejas de horno o restos pegados. Tiene sentido de vez en cuando, no a diario.</li>
+      </ul>
+
+      <h2>Cómo leer la etiqueta energética</h2>
+      <p>Desde el 1 de marzo de 2021 los lavavajillas llevan la etiqueta con clases de la A a la G. El dato útil es el consumo en <strong>kWh por cada 100 ciclos del programa Eco</strong>: si pone 65, cada lavado Eco gasta 0,65 kWh. La etiqueta también indica los litros por ciclo, la duración del programa Eco, el número de cubiertos y el ruido. Al comparar dos modelos, fíjate en los kWh y en los cubiertos a la vez: uno de 45 cm puede gastar menos por ciclo y, aun así, salir peor si obliga a ponerlo más veces.</p>
+
+      <h2>Un ejemplo con números: Eco, automático o a mano</h2>
+      <p>Una familia que pone el lavavajillas 4 veces por semana hace unos 208 lavados al año. Con los precios medios del PVPC del último mes, impuestos incluidos:</p>
+      <ul>
+        <li><strong>Todo en Eco</strong> (0,65 kWh): unos {n0(ecoAno)} kWh al año, unos {eur(ecoAno)} €.</li>
+        <li><strong>Todo en automático</strong> con suciedad media (1,2 kWh, el punto medio del rango del fabricante): unos {n0(autoAno)} kWh al año, unos {eur(autoAno)} €.</li>
+        <li><strong>Fregar a mano con agua de termo eléctrico</strong>: la OCU estima que 60 litros a 40 °C gastan entre 2 y 2,5 kWh. Con 2,25 kWh por fregada, unos {n0(manoAno)} kWh al año, unos {eur(manoAno)} €, y unas cuatro veces más agua.</li>
+      </ul>
+      <p>Si además los lavados Eco se programan para que caigan en horas valle, cada uno cuesta unos {eur(0.65, pa.valle)} € en lugar de los {eur(0.65, pa.punta)} € que costaría en punta. La OCU concluye que el lavavajillas compensa frente a fregar a mano a partir de tres personas, y desde dos si el agua caliente sale de un termo eléctrico.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Aclarar los platos bajo el grifo.</strong> La OCU advierte que el prelavado a mano gasta casi tanta agua como fregar. Basta con retirar los restos con el tenedor o una servilleta usada.</li>
+        <li><strong>Poner medias cargas.</strong> Dos medias cargas gastan más que una completa. Si tarda en llenarse, usa el aclarado rápido solo si la vajilla va a esperar mucho.</li>
+        <li><strong>Usar el rápido por costumbre.</strong> Es cómodo, pero, como se ve en la tabla, no es el barato.</li>
+        <li><strong>Olvidar el filtro, la sal y el abrillantador.</strong> Un filtro sucio y la cal obligan a repetir lavados o a pasarse al intensivo. Ajusta la sal a la dureza del agua de tu zona y limpia el filtro cuando veas restos.</li>
+        <li><strong>Dejar la puerta cerrada al acabar.</strong> Abrirla un poco al terminar ayuda a secar sin gastar y evita olores en la goma.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y a qué hora ponerlo</h2>
+      <ol>
+        <li><strong>Eco siempre que se pueda.</strong> Es el cambio que más ahorra y no cuesta nada.</li>
+        <li><strong>Llénalo bien</strong>, con la suciedad mirando hacia los aspersores y sin piezas que se tapen unas a otras.</li>
+        <li><strong>Usa el inicio diferido.</strong> El Eco dura más de tres horas, así que conviene que todo el ciclo caiga en horas baratas. Si lo cargas después de cenar y lo programas para la madrugada, cae entero en valle. El gráfico de arriba muestra cuál fue la franja de 3 horas más barata en el último mes; para el día siguiente mira el <a href="/precio-luz-manana/">precio de la luz de mañana</a>.</li>
+        <li><strong>Desactiva el secado extra</strong> si tu modelo lo permite y abre la puerta al acabar: la vajilla se seca sola con el calor que le queda.</li>
+      </ol>
+      <p>Las franjas de cada periodo están en <a href="/guias/horarios-punta-llano-valle/">horarios punta, llano y valle</a>, y lo mismo vale para la lavadora: tienes las horas concretas en <a href="/guias/mejores-horas-poner-lavadora/">las mejores horas para poner la lavadora</a>. Si el agua caliente de tu casa sale de un termo, revisa también <a href="/guias/cuanto-gasta-termo-electrico/">cuánto gasta un termo eléctrico</a>. Para calcular con tu modelo y una hora concreta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
