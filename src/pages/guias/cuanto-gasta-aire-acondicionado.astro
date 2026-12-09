@@ -6,9 +6,17 @@ import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number, p = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+// Ejemplo de etiqueta: split de 3,5 kW de frío, 350 horas equivalentes (Reglamento 626/2011)
+const kwhAmas = (3.5 * 350) / 6.1; // clase A++ (SEER 6,1)
+const kwhB = (3.5 * 350) / 4.6;    // clase B (SEER 4,6)
+const kwhAmasDoble = kwhAmas * 2;  // el doble de horas, típico de un verano largo en el sur
 const path = '/guias/cuanto-gasta-aire-acondicionado/';
 const title = '¿Cuánto gasta un aire acondicionado por hora? Coste en frío y en calor';
 const description = 'Cuántos kWh consume un aire acondicionado de 2.250, 3.000 o 4.500 frigorías, cuánto cuesta por hora y al mes con el precio actual de la luz, y cómo gastar menos.';
@@ -23,9 +31,13 @@ const faqs = [
   <GuideMeta updated={pa.hasta} sources={[
     ['Bosch Home Comfort: cómo calcular el consumo del aire acondicionado', 'https://www.bosch-homecomfort.com/es/es/conocimiento/aire-acondicionado/calcular-el-consumo-de-aire-acondicionado/'],
     ['OCU: potencia del aire acondicionado', 'https://www.ocu.org/vivienda-y-energia/aire-acondicionado/consejos/potencia-aire-acondicionado'],
+    ['Reglamento Delegado (UE) 626/2011: etiquetado energético de los acondicionadores de aire', 'https://www.boe.es/doue/2011/178/L00001-00072.pdf'],
+    ['OCU: índices de eficiencia SEER y SCOP', 'https://www.ocu.org/vivienda-y-energia/aire-acondicionado/consejos/aire-acondicionado-indices-eficiencia'],
+    ['OCU: aire acondicionado fijo o portátil', 'https://www.ocu.org/vivienda-y-energia/aire-acondicionado/consejos/aire-acondicionado-fijo-o-portatil'],
+    ['Endesa: cómo ahorrar en climatización en verano', 'https://www.endesa.com/es/blog/blog-de-endesa/climatizacion/como-ahorrar-en-climaticacion-en-verano'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
-    <p class="lead">Un split de 3.000 frigorías consume alrededor de <strong>1 kWh por hora</strong> a plena potencia. Con los precios del último mes, eso son unos {Math.round(pa.valle * 1.27 * 100)} céntimos la hora en periodo valle y unos {Math.round(pa.punta * 1.27 * 100)} en punta.</p>
+    <p class="lead">Un split de 3.000 frigorías consume alrededor de <strong>1 kWh por hora</strong> a plena potencia. Con los precios del último mes, eso son unos {Math.round(pa.valle * tax * 100)} céntimos la hora en periodo valle y unos {Math.round(pa.punta * tax * 100)} en punta.</p>
 
     <CosteTabla caption="Coste por hora de funcionamiento a plena potencia" unidad="Por hora" rows={[
       { n: 'Split 2.250 frigorías (habitación)', kwh: 0.75, mes: 180 },
@@ -56,6 +68,34 @@ const faqs = [
         <li><strong>Limpia los filtros</strong> cada pocas semanas en temporada: un filtro sucio reduce el rendimiento.</li>
         <li><strong>Cierra puertas y baja persianas</strong> en las horas de más sol. Enfriar menos espacio es la forma más directa de gastar menos.</li>
         <li><strong>Revisa la potencia contratada.</strong> Un split de 3.000 frigorías arranca con poco más de 1 kW, así que normalmente no obliga a subirla. Compruébalo con la <a href="/calculadora-potencia-contratada/">calculadora de potencia</a>.</li>
+      </ul>
+
+      <h2>Qué dice la etiqueta energética</h2>
+      <p>La potencia nominal dice lo que gasta el aparato a tope, pero casi nunca trabaja así. Por eso la etiqueta europea de los splits (Reglamento 626/2011) no usa el EER, que se mide en un solo punto, sino el <strong>SEER</strong>: la eficiencia media de toda una temporada de frío, con días suaves y días de calor. En calor, el equivalente es el <strong>SCOP</strong>. Cuanto más alto, menos luz gasta para dar el mismo frío o calor.</p>
+      <p>Las clases van de la A+++ a la G. En frío, un split es A+++ con un SEER de 8,5 o más, A++ desde 6,1, A+ desde 5,6, A desde 5,1 y B desde 4,6. En calor, la clase A+++ empieza en un SCOP de 5,1 y la A en 3,4. El SCOP se da para una temporada «media» y, de forma opcional, para una «cálida» y una «fría»; para casi toda España, la que más se parece es la media o la cálida.</p>
+      <p>La etiqueta también da el consumo anual en kWh. Para el frío se calcula con 350 horas al año a plena carga equivalente, una cifra pensada para un clima europeo medio. Sirve para comparar modelos entre sí, no para predecir tu factura: en el sur, con veranos de cuatro meses, es fácil usarlo bastante más.</p>
+
+      <h2>Un ejemplo con números: dos splits de 3.000 frigorías</h2>
+      <p>Tomemos dos equipos con la misma potencia de frío, 3,5 kW, uno de clase A++ (SEER 6,1) y otro de clase B (SEER 4,6). Con las 350 horas de la etiqueta:</p>
+      <ul>
+        <li><strong>Clase A++:</strong> unos {n0(kwhAmas)} kWh por temporada, unos {eur(kwhAmas)} € con el precio medio del último mes.</li>
+        <li><strong>Clase B:</strong> unos {n0(kwhB)} kWh, unos {eur(kwhB)} €.</li>
+        <li><strong>Clase A++ en un verano del sur</strong>, con el doble de horas: unos {n0(kwhAmasDoble)} kWh, unos {eur(kwhAmasDoble)} €.</li>
+      </ul>
+      <p>El de clase B gasta un 32 % más, una diferencia que se repite cada verano durante la vida del aparato. Si el uso principal va a ser la calefacción en invierno, el dato que hay que comparar es el SCOP, porque se usa más horas: el reglamento cuenta 1.400 horas equivalentes en la temporada media.</p>
+      <p>Estos cálculos usan el precio medio del día. Si el aire se usa sobre todo por la tarde, entre semana cae en la franja punta (de 18:00 a 22:00) y sale más caro; si se usa de madrugada o el fin de semana, más barato.</p>
+
+      <h2>Split, portátil o ventilador</h2>
+      <p>El aire acondicionado portátil es más barato de comprar y no necesita obra, pero gasta más para enfriar lo mismo. Expulsa el calor por una manguera que sale por la ventana y, como explica la OCU, por la rendija entreabierta entra continuamente aire caliente que el aparato tiene que volver a enfriar. Por diseño, los de un solo tubo no pueden pasar de la clase A+ en la etiqueta. También son ruidosos: la OCU midió entre 57 y 70 dB a máxima potencia, cuando en un split el compresor está fuera.</p>
+      <p>En el otro extremo está el ventilador. Uno de techo ronda los 35 W y uno de pie los 50 W, entre veinte y treinta veces menos que un split de 3.000 frigorías a plena potencia. No baja la temperatura, pero reduce la sensación de calor. Usado junto al aire, permite subir el termostato un par de grados con la misma comodidad.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Poner el termostato a 20 °C «para que enfríe antes».</strong> Lo que se consigue es que siga enfriando hasta 20 °C, muy por debajo de lo necesario. Según Endesa, cada grado menos sube el consumo en torno a un 8 %, y el IDAE recomienda 26 °C en verano.</li>
+        <li><strong>Elegir la potencia a ojo.</strong> Un equipo pequeño para la estancia trabaja siempre a tope y no llega; uno muy grande arranca y para continuamente. La OCU tiene una guía para calcular las frigorías según los metros y la orientación.</li>
+        <li><strong>Olvidar los filtros.</strong> Según Endesa, un filtro sucio puede subir el consumo hasta un 20 %. Se limpian con agua en unos minutos.</li>
+        <li><strong>Enfriar con la ventana abierta o las persianas subidas</strong> en las horas de sol. Todo el calor que entra hay que sacarlo después con electricidad.</li>
+        <li><strong>Mirar solo el precio de compra.</strong> Como se ve en el ejemplo, la diferencia entre clases se paga cada verano.</li>
       </ul>
 
       <h2>Preguntas frecuentes</h2>

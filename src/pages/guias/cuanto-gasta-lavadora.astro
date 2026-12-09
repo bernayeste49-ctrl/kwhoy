@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number, p = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => Math.round(v).toLocaleString('es-ES');
+
+// Ejemplo: 4 lavados por semana (208 al año)
+const ciclosAno = 208;
+const ecoAno = 0.6 * ciclosAno;    // Algodón ECO, media de la OCU
+const c40Ano = 0.9 * ciclosAno;    // Algodón 40 °C normal, media de la OCU
+const c60Ano = 1.51 * ciclosAno;   // Algodón 60 °C, manual de una Bosch de 8 kg
+
+const path = '/guias/cuanto-gasta-lavadora/';
+const title = 'Cuánto gasta una lavadora por lavado y al año';
+const description = 'Cuántos kWh gasta una lavadora en cada lavado según el programa, la clase energética y la capacidad, cuánto cuesta con el precio actual de la luz y cómo influyen la carga y el centrifugado.';
+const faqs = [
+  ['¿Cuánto cuesta un lavado de lavadora?', 'Depende sobre todo de la temperatura. Un programa Eco 40-60 gasta de media unos 0,6 kWh, un algodón a 40 °C normal unos 0,9 kWh y uno a 60 °C puede pasar de 1,5 kWh. La tabla de esta página calcula el coste de cada uno con el precio de la luz de los últimos 30 días.'],
+  ['¿Cómo sé cuánto gasta mi lavadora en un lavado?', 'Mira la etiqueta energética: desde marzo de 2021 indica los kWh por cada 100 ciclos del programa Eco 40-60. Divide entre 100 y tienes el consumo medio de un lavado Eco. Para los demás programas, consulta la tabla de consumos del manual.'],
+  ['¿Gasta luz la lavadora con el inicio diferido?', 'Muy poca. La normativa europea limita el consumo durante la espera del inicio diferido a 4 W, así que esperar 8 horas supone como mucho 0,032 kWh, una fracción de céntimo. Lo que se ahorra al lavar en horas valle es mucho más.'],
+  ['¿Es mejor una lavasecadora que una lavadora y una secadora?', 'Si hay espacio, la OCU recomienda aparatos separados. La lavasecadora solo seca más o menos la mitad de lo que lava, sus ciclos combinados son muy largos y las de resistencia gastan bastante: un ciclo completo de algodón con 6 kg ronda los 3,7 kWh en sus pruebas.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una lavadora</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['Reglamento Delegado (UE) 2019/2014: etiquetado energético de lavadoras', 'https://boe.es/doue/2019/315/L00029-00067.pdf'],
+    ['Reglamento (UE) 2019/2023: diseño ecológico de lavadoras', 'https://www.boe.es/doue/2019/315/L00285-00312.pdf'],
+    ['OCU: Algodón ECO frente a algodón a 40 °C', 'https://www.ocu.org/electrodomesticos/lavadora/noticias/lavadoras-etiquetado-energetico'],
+    ['OCU: cómo ahorrar energía con la lavadora', 'https://www.ocu.org/electrodomesticos/lavadora/consejos/ahorrar-energia-con-lavadora'],
+    ['OCU: qué velocidad de centrifugado elegir', 'https://www.ocu.org/electrodomesticos/lavadora/consejos/centrifugado-rpm'],
+    ['OCU: lavasecadoras, ventajas y desventajas', 'https://www.ocu.org/electrodomesticos/lavadora/informe/lavadora-secadora'],
+    ['IDAE: análisis del consumo energético del sector residencial (SPAHOUSEC)', 'https://www.miteco.gob.es/content/dam/miteco/images/es/rcianalisisconsumosidae_tcm30-178844.pdf'],
+    ['Selectra: datos del manual de una lavadora Bosch de 8 kg', 'https://selectra.es/energia/noticias/lavadora-2026-30-40-grados-ahorro-temperatura'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Una lavadora actual gasta <strong>entre 0,3 y 1,5 kWh por lavado</strong>: lo mínimo en un programa a 20 °C o en el Eco 40-60, lo máximo en un algodón a 60 °C. Con cuatro lavados por semana, el programa elegido puede triplicar lo que pagas al año por la lavadora.</p>
+
+    <CosteTabla caption="Coste de un lavado según el programa" unidad="Por lavado" rows={[
+      { n: 'Algodón a 20 °C (Bosch 8 kg)', kwh: 0.33, mes: 17 },
+      { n: 'Eco 40-60, límite de la clase A en una lavadora de 8 kg', kwh: 0.47, mes: 17 },
+      { n: 'Algodón ECO, media de las lavadoras de la OCU', kwh: 0.6, mes: 17 },
+      { n: 'Algodón a 40 °C normal, media de la OCU', kwh: 0.9, mes: 17 },
+      { n: 'Algodón a 60 °C (Bosch 8 kg)', kwh: 1.51, mes: 17 },
+      { n: 'Lavar y secar algodón en lavasecadora (6 kg, OCU)', kwh: 3.72, mes: 17 },
+    ]} />
+    <p class="muted">Al mes: 4 lavados por semana. Los datos de Bosch son los del manual de un modelo de 8 kg; los de la OCU, medias de sus pruebas de laboratorio. El consumo de tu lavadora está en la etiqueta (programa Eco) y en el manual (resto de programas).</p>
+
+    <PerfilHorario horas={4} aparato="la lavadora" />
+
+    <section class="prose">
+      <h2>Por qué gasta lo que gasta</h2>
+      <p>En una lavadora hay tres consumos: la resistencia que calienta el agua, el motor que hace girar el tambor y la bomba que la vacía. La resistencia es la que decide la factura: más del 80 % de la energía de un lavado se va en calentar el agua. El motor gasta algo más al centrifugar, pero durante poco tiempo.</p>
+      <p>De ahí sale una consecuencia práctica: lo que más cambia el consumo es la temperatura del programa, no su duración. La OCU lo midió comparando el programa Algodón ECO con el algodón a 40 °C de las mismas máquinas. El Eco tardó más (221 minutos de media frente a 183), pero gastó 0,60 kWh en lugar de 0,90, porque el agua no pasó de 38 °C. El programa normal la llevó hasta 47 °C. También influye la temperatura a la que entra el agua de la red: en invierno llega más fría y la resistencia tiene que trabajar más para el mismo programa.</p>
+      <p>Lo que la lavadora gasta mientras no lava está limitado por ley. El Reglamento europeo 2019/2023 fija un máximo de 0,5 W apagada o en espera y de 4 W mientras espera a que arranque un inicio diferido. Además, debe apagarse sola como mucho 15 minutos después de terminar. Dejarla programada por la noche cuesta, por tanto, una fracción de céntimo.</p>
+
+      <h2>Qué dice la etiqueta energética</h2>
+      <p>Desde el 1 de marzo de 2021 las lavadoras llevan una etiqueta con clases de la A a la G. El dato más útil es el <strong>consumo en kWh por cada 100 ciclos del programa Eco 40-60</strong>. No es el gasto de un lavado con el tambor lleno, sino una media ponderada de ese programa con carga completa, con media carga y con un cuarto de carga, que es como se usa en la práctica. La etiqueta también da los litros de agua por ciclo, la duración del programa Eco, la capacidad en kilos, el ruido en el centrifugado y una segunda clase, la de eficiencia de centrifugado.</p>
+      <p>La clase no depende de los kWh a secas, sino de su relación con un consumo de referencia que crece con la capacidad. Haciendo la cuenta con la fórmula del reglamento, el límite para tener la clase A es de unos 42 kWh por 100 ciclos en una lavadora de 6 kg, unos 47 en una de 8 kg y unos 51 en una de 10 kg. Una de 8 kg de clase D puede llegar a unos 73. Desde marzo de 2024 no se pueden vender lavadoras de más de 3 kg peores que la clase E.</p>
+      <p>La normativa de 2021 trajo otros cambios que conviene conocer. El nombre «eco 40-60» solo puede usarse para ese programa, que además debe salir seleccionado por defecto. Todas las lavadoras deben tener un programa de 20 °C para algodón poco sucio y la información del fabricante tiene que indicar qué temperatura alcanza de verdad la ropa en los programas principales. Los fabricantes están obligados a tener piezas de repuesto durante al menos 10 años desde que dejan de vender un modelo, lo que hace más fácil reparar una lavadora que funciona bien en vez de cambiarla.</p>
+
+      <h2>Capacidad y carga: llenar el tambor sin pasarse</h2>
+      <p>Una lavadora más grande gasta algo más por ciclo, pero lava más ropa en cada uno. La OCU pone una referencia práctica: en una de 8 kg caben unas 11 toallas de mano. Ojo con la capacidad anunciada: se refiere al programa de algodón. En sintéticos y delicados la carga admitida es bastante menor.</p>
+      <p>El gasto por kilo de ropa sube cuando la lavadora va medio vacía, porque hay que calentar casi la misma agua para menos prendas. Las lavadoras modernas pesan la carga y reducen el agua, y por eso la etiqueta pondera también las medias cargas. Aun así, dos lavados a media carga gastan más que uno lleno. Si la colada de diario es pequeña, una capacidad de 7 u 8 kg suele aprovecharse mejor que una de 10 kg que casi nunca se llena.</p>
+
+      <h2>El centrifugado y la secadora</h2>
+      <p>El centrifugado gasta poco en la lavadora, pero decide cuánto gastará después la secadora. La clase de centrifugado de la etiqueta mide la humedad que queda en la ropa, expresada como porcentaje de su peso en seco: la clase A deja menos de un 45 %, la B entre el 45 y el 54 % y la C entre el 54 y el 63 %.</p>
+      <p>Esa agua hay que evaporarla, y evaporar un litro de agua requiere en teoría unos 0,63 kWh de calor. Con una carga de 8 kg, pasar de un 54 % a un 45 % de humedad son unos 0,7 litros menos en la secadora. En una secadora de resistencia, que no recupera ese calor, eso supone al menos 0,45 kWh menos por secado. En una de bomba de calor el ahorro es menor, pero sigue existiendo.</p>
+      <p>La OCU considera que unas 1.000 revoluciones bastan para la mayoría de las casas y recomienda centrifugar al menos a 800 si la ropa va a la secadora. Si se tiende fuera en una zona húmeda, sugiere subir a unas 1.400 cuando el tejido lo admita.</p>
+      <p>Las lavasecadoras juntan las dos máquinas en una, pero tienen limitaciones. En las pruebas de la OCU, un modelo típico lava 10 kg pero solo seca unos 6, el ciclo combinado de algodón ronda los 3,7 kWh con 6 kg y en algunos modelos dura casi 9 horas. Si hay sitio, la OCU recomienda una lavadora y una secadora separadas, mejor de bomba de calor.</p>
+
+      <h2>Un ejemplo con números: una familia que pone cuatro lavadoras por semana</h2>
+      <p>Cuatro lavados por semana son unos 208 al año. Con los precios medios del PVPC del último mes, impuestos incluidos, el gasto anual de la lavadora cambia así según el programa habitual:</p>
+      <ul>
+        <li><strong>Todo en Eco 40-60</strong> (0,60 kWh): unos {n0(ecoAno)} kWh al año, unos {eur(ecoAno)} €.</li>
+        <li><strong>Todo en algodón a 40 °C normal</strong> (0,90 kWh): unos {n0(c40Ano)} kWh al año, unos {eur(c40Ano)} €.</li>
+        <li><strong>Todo a 60 °C</strong> (1,51 kWh): unos {n0(c60Ano)} kWh al año, unos {eur(c60Ano)} €.</li>
+      </ul>
+      <p>Como referencia, el estudio SPAHOUSEC del IDAE, con datos de 2010, salía a unos 255 kWh al año por hogar con lavadora. Las máquinas de entonces calentaban más agua; hoy una familia que lava casi siempre en Eco puede quedarse en la mitad.</p>
+      <p>La hora suma otro ahorro. Un lavado Eco costó de media {eur(0.6, pa.valle)} € en horas valle y {eur(0.6, pa.punta)} € en punta. Por eso conviene combinar las dos cosas: programa Eco e inicio diferido para que el ciclo entero caiga en valle.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Lavar a 60 °C por costumbre.</strong> Tiene sentido para toallas, sábanas o ropa de alguien enfermo, no para la ropa de diario. La OCU aconseja no pasar de 40 °C siempre que se pueda.</li>
+        <li><strong>Pensar que el programa corto es el barato.</strong> El que dura más, el Eco, es el que menos gasta. Los rápidos ahorran tiempo, no luz, y suelen admitir menos carga.</li>
+        <li><strong>Echar detergente de más.</strong> La OCU recomienda la dosis del fabricante. Más jabón no lava mejor y deja restos que obligan a aclarar más.</li>
+        <li><strong>Poner la lavadora a media carga</strong> varias veces por semana en lugar de esperar a llenarla.</li>
+        <li><strong>Centrifugar poco y luego usar la secadora.</strong> El ahorro en la lavadora se pierde con creces en el secado.</li>
+        <li><strong>No usar el inicio diferido por miedo a que gaste.</strong> Como se ha visto, la espera está limitada a 4 W. Lo que de verdad cuesta es lavar en punta.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y a qué hora ponerla</h2>
+      <ol>
+        <li><strong>Usa el Eco 40-60 para el algodón y el programa de 20 °C para la ropa poco sucia.</strong> Son los dos cambios que más ahorran.</li>
+        <li><strong>Programa el inicio diferido.</strong> El Eco dura entre tres y cuatro horas. Si arranca a las 2:00 o a las 3:00, termina antes de las 8:00, dentro del periodo valle. El gráfico de arriba muestra cuál fue la franja de 4 horas más barata en el último mes; para el día siguiente, mira el <a href="/precio-luz-manana/">precio de la luz de mañana</a>.</li>
+        <li><strong>Llena el tambor</strong> sin apretar la ropa, y respeta la carga del programa que uses.</li>
+        <li><strong>Centrifuga a la velocidad que admita el tejido</strong>, sobre todo si vas a usar la secadora.</li>
+        <li><strong>Antes de cambiar una lavadora que funciona, mira la etiqueta.</strong> Para saber si compensa, compara los kWh por 100 ciclos de la nueva con lo que gasta la tuya en el manual. Si la tuya es de la última década, con lavar en Eco y a buena hora sueles ahorrar más que con una máquina nueva.</li>
+      </ol>
+      <p>Las horas concretas, con datos de cada día, están en <a href="/guias/mejores-horas-poner-lavadora/">las mejores horas para poner la lavadora</a>. Si secas a máquina, revisa <a href="/guias/cuanto-gasta-secadora/">cuánto gasta una secadora</a>, y si planchas, la <a href="/guias/cuanto-gasta-plancha/">guía de la plancha</a>. Para calcular con tu propio modelo y una hora concreta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
