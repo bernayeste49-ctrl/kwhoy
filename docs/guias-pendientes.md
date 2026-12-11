@@ -14,7 +14,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 ## Todo el año: aparatos
 - [x] Cuánto gasta un lavavajillas (cuanto-gasta-lavavajillas)
 - [x] Cuánto gasta una lavadora por lavado (complementa la de mejores horas) (cuanto-gasta-lavadora)
-- [ ] Cuánto gasta una televisión
+- [x] Cuánto gasta una televisión (cuanto-gasta-television)
 - [ ] Cuánto gasta un ordenador, una consola y el router
 - [ ] Cuánto gastan los aparatos en standby (modo espera)
 - [ ] Cuánto gasta una freidora de aire

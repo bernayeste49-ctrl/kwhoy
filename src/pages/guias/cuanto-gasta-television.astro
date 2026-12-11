@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number, p = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 0 });
+const n1 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+
+// Ejemplo: tele OLED de 55" (77,4 W en SDR y 191 W en HDR según su ficha EPREL), 4 horas al día.
+const sdrAno = 77.4 * 4 * 365 / 1000;
+const hdrAno = 191 * 4 * 365 / 1000;
+const esperaAno = 0.5 * 20 * 365 / 1000;
+const esperaRedAno = 2 * 20 * 365 / 1000;
+
+const path = '/guias/cuanto-gasta-television/';
+const title = 'Cuánto gasta una televisión al día y al año según pulgadas y modo de imagen';
+const description = 'Cuántos vatios gasta una tele de 32 a 85 pulgadas, cómo leer los kWh/1.000 h de la etiqueta, cuánto sube con HDR o el modo vívido y cuánto cuesta al mes con el precio actual de la luz.';
+const faqs = [
+  ['¿Cuánto gasta una tele por hora?', 'Lo que pone su etiqueta en kWh/1.000 h, pero en vatios: una tele que marca 77 gasta unos 77 W con imagen normal, es decir, 0,077 kWh por hora. Una de 32 pulgadas ronda los 25-30 W y una de 55 a 65 pulgadas, entre 60 y 100 W en modo estándar.'],
+  ['¿Gasta mucho la tele en modo espera?', 'Poco si cumple la norma europea: como máximo 0,5 W en espera y 2 W en espera en red, unos 3,7 kWh al año en el primer caso. Sube si dejas activadas funciones como el encendido por voz o por la red, que pueden llevarla a varios vatios.'],
+  ['¿Gasta más una OLED que una LED?', 'Depende de lo que veas. En imagen normal, las OLED actuales gastan parecido a una LED del mismo tamaño. Con escenas muy luminosas, como un partido de fútbol, una OLED puede gastar más; con escenas oscuras, menos.'],
+  ['¿El HDR gasta más?', 'Sí. La Comisión Europea indica que el contenido HDR puede llegar a duplicar el consumo. Por eso la etiqueta da dos cifras: una para imagen normal (SDR) y otra para HDR.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una televisión</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['Comisión Europea: etiqueta energética de las pantallas electrónicas', 'https://energy-efficient-products.ec.europa.eu/product-list/electronic-displays_es'],
+    ['Reglamento (UE) 2019/2021 de diseño ecológico de pantallas electrónicas', 'https://eur-lex.europa.eu/eli/reg/2019/2021/2021-05-01/spa'],
+    ['Selectra: consumo de una televisión en 2026 según pulgadas', 'https://selectra.es/energia/noticias/television-2026-consumo-ano-pulgadas-etiqueta'],
+    ['Xataka Home: consumo de Smart TV OLED y LCD de 55 a 85 pulgadas', 'https://www.xatakahome.com/a-fondo/gasto-electrico-smart-tv-se-dispara-cuando-crece-su-tamano-comparamos-modelos-oled-lcd-55-85/amp'],
+    ['Endesa: cuánto consume una televisión', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cuanto-consume-television'],
+    ['OCU: ahorro con electrodomésticos eficientes', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2023/ahorroelectrodomesticoeficiente170123'],
+    ['Público: consumo de televisión en 2025 (datos de Barlovento y Kantar)', 'https://www.publico.es/sociedad/consumo-television-marca-nuevo-minimo-2025-superar-tres-horas-dia.html'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Una tele moderna de 55 pulgadas gasta <strong>entre 60 y 85 W con imagen normal</strong>: unos 0,3 kWh en una tarde de 4 horas. Lo que de verdad dispara el consumo no es tanto el tamaño como el <strong>modo de imagen</strong>: el HDR y los modos «vívido» o «juego» pueden doblarlo.</p>
+
+    <CosteTabla caption="Coste de 4 horas de tele según el modelo" unidad="Por tarde" rows={[
+      { n: '32" LED (26 W)', kwh: 0.104, mes: 30 },
+      { n: '55" LED gama media (63 W)', kwh: 0.252, mes: 30 },
+      { n: '55" OLED en imagen normal (77 W)', kwh: 0.31, mes: 30 },
+      { n: '55" OLED con HDR (191 W)', kwh: 0.764, mes: 30 },
+      { n: '65" OLED en imagen normal (97 W)', kwh: 0.388, mes: 30 },
+      { n: '75" LCD de hace unos años (230 W)', kwh: 0.92, mes: 30 },
+    ]} />
+    <p class="muted">Vatios de las fichas oficiales (EPREL) de modelos reales citados en las fuentes: Finlux 32FHA500, Hisense 55E7S, LG OLED55C52LA, LG OLED C4 de 65" y Sony XG95 de 75". Al mes: 30 tardes de 4 horas.</p>
+
+    <PerfilHorario horas={4} aparato="la tele" />
+
+    <section class="prose">
+      <h2>Por qué gasta una tele y qué lo cambia</h2>
+      <p>Casi toda la electricidad de una tele se va en producir luz. En una LED (que en realidad es una pantalla LCD con iluminación LED) hay una capa de diodos detrás del panel que está encendida mientras ves la imagen; cuanto más brillo pides, más corriente consumen. En una OLED no hay luz trasera: cada píxel se ilumina por sí mismo, así que una escena oscura gasta muy poco y un fondo blanco o un campo de fútbol a pleno sol gasta mucho más. El resto (el procesador, el wifi, los altavoces) pesa bastante menos.</p>
+      <p>De ahí salen las tres cosas que deciden el consumo: el <strong>tamaño</strong>, porque hay más superficie que iluminar; el <strong>brillo</strong>, que depende del modo de imagen que elijas; y el <strong>tipo de contenido</strong>, sobre todo si es HDR. Las cifras de un mismo modelo lo muestran bien: según Endesa, la LG NU85 gasta 77 W en 55 pulgadas, 100 W en 65 y 127 W en 75 con imagen normal. Y la LG OLED C4 de 55 pulgadas pasa de 81 W en imagen normal a 162 W en HDR, según los datos que recopila Xataka Home.</p>
+
+      <h2>Cómo leer la etiqueta energética</h2>
+      <p>Desde el 1 de marzo de 2021 las teles y monitores que se venden en la UE llevan una etiqueta de la A a la G con <strong>dos consumos</strong>: uno con imagen normal (SDR) y otro con HDR, ambos en <strong>kWh por cada 1.000 horas</strong>. Ese número coincide con los vatios que gasta encendida: si pone 63, la tele consume unos 63 W. Para saber lo que gasta al año, multiplica ese número por las horas al día, por 365 y divide entre 1.000.</p>
+      <p>No te asustes por la letra. La escala es tan exigente que en 2023 la OCU señalaba que el televisor más eficiente que había analizado tenía una G, y que no había teles con A, B, C o D. Hoy ya se ven algunas en C, pero la mayoría siguen entre E y G. Para comparar dos modelos, fíjate mejor en el número de kWh/1.000 h que en la letra. La etiqueta lleva un código QR que abre la ficha del modelo en EPREL, la base de datos europea, con todos los datos técnicos.</p>
+
+      <h2>Un ejemplo con números</h2>
+      <p>En España se ven unas 2 horas y 40 minutos al día de televisión tradicional por persona (161 minutos en 2025, según Barlovento con datos de Kantar), y casi una hora más de plataformas y otros usos de la tele. En una casa donde la tele está encendida 4 horas al día, una OLED de 55 pulgadas como la LG OLED55C52LA, que según su ficha gasta 77,4 W con imagen normal, consume unos {n0(sdrAno)} kWh al año: unos {eur(sdrAno)} € con el precio medio del último mes.</p>
+      <p>Si esa misma tele pasa casi todo el tiempo en HDR (series y películas de plataformas en 4K) o en un modo muy brillante, su ficha marca 191 W: unos {n0(hdrAno)} kWh al año, unos {eur(hdrAno)} €. Es decir, la forma de usarla cambia la factura más que elegir una marca u otra.</p>
+      <p>Las 20 horas que pasa apagada con el mando gastan muy poco si cumple la norma: a 0,5 W son unos {n1(esperaAno)} kWh al año, unos {eur(esperaAno)} €. Con la espera en red activada (2 W), unos {n0(esperaRedAno)} kWh. Comparado con otros aparatos, la tele es un consumo moderado: un <a href="/guias/cuanto-gasta-frigorifico/">frigorífico</a> o un <a href="/guias/cuanto-gasta-termo-electrico/">termo eléctrico</a> gastan bastante más a lo largo del año.</p>
+
+      <h2>El modo espera y lo que dice la norma</h2>
+      <p>El Reglamento (UE) 2019/2021, que se aplica desde marzo de 2021, limita lo que puede gastar una pantalla sin estar en uso: <strong>0,3 W apagada, 0,5 W en espera y 2 W en espera en red</strong>, la que permite encenderla desde el móvil o un altavoz. Si el fabricante incluye funciones extra activadas, el reglamento permite hasta 2,2 W en espera y 7,7 W en espera en red. La espera en red tiene que venir desactivada de fábrica, y las teles deben pasar solas a espera tras 4 horas sin que nadie toque el mando, con un aviso previo.</p>
+      <p>En la práctica, una tele nueva con la configuración de fábrica gasta muy poco apagada. Lo que sí suma es lo que está enchufado a su alrededor: el descodificador, la barra de sonido o la consola, que a veces se quedan en un modo de reposo rápido con bastante más consumo que la propia tele. Si los tienes en una regleta, apagarla por la noche corta todo de una vez.</p>
+
+      <h2>Errores habituales que suben el consumo</h2>
+      <ul>
+        <li><strong>Dejar el modo de la tienda.</strong> Algunas teles vienen con un modo «tienda» o «vívido» con el brillo al máximo, pensado para destacar en un escaparate. La Comisión Europea recuerda que el modo de imagen predeterminado es el único con un consumo bajo garantizado, y que los modos «juego» o «dinámico» pueden casi duplicarlo.</li>
+        <li><strong>Desactivar el sensor de luz ambiente.</strong> El brillo automático baja la luz de la pantalla cuando la habitación está a oscuras. Algunos modos de imagen lo apagan sin avisar.</li>
+        <li><strong>Usar el HDR para todo.</strong> Merece la pena en una película en 4K; en el telediario no aporta nada y gasta el doble.</li>
+        <li><strong>Tenerla de fondo.</strong> Una tele encendida mientras nadie la mira gasta lo mismo que si la estuvieras viendo. Si solo quieres sonido, algunas permiten apagar la pantalla y seguir oyendo el audio.</li>
+        <li><strong>Activar el encendido por voz o por wifi sin usarlo.</strong> Mantiene la tele en espera en red, con un consumo hasta cuatro veces mayor que la espera normal.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Baja el brillo.</strong> Endesa recomienda dejarlo al 50-60 % o usar el modo cine o calibrado. Es el cambio con más efecto y no cuesta nada.</li>
+        <li><strong>Activa el modo eco o el brillo automático</strong> si tu tele lo tiene.</li>
+        <li><strong>Configura el apagado por inactividad</strong> y el temporizador si te sueles dormir con la tele puesta.</li>
+        <li><strong>Al comprar, compara los kWh/1.000 h</strong> en SDR y en HDR de modelos del mismo tamaño. Una pulgada más de diagonal se nota en el consumo, sobre todo por encima de 65.</li>
+      </ol>
+      <p>Las horas importan menos que en una lavadora, porque la tele se ve cuando se ve. Pero conviene saberlo: entre semana, de 18:00 a 22:00, es periodo punta, y es justo cuando más tele se ve. Una película el sábado por la tarde o el domingo cae en valle, porque sábados y domingos son valle todo el día, y sale bastante más barata, como se ve en el gráfico de arriba. Para cuadrar otros aparatos, consulta el <a href="/precio-luz-manana/">precio de la luz de mañana</a> o la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>. Si quieres ver cuánto pesa la tele dentro del total, tienes el reparto completo en <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

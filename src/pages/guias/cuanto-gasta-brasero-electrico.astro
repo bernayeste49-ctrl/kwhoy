@@ -16,7 +16,7 @@ const faqs = [["¿Cuánto gasta un brasero eléctrico por hora?", "Lo que marca 
 ---
 <Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
   <h1>Cuánto gasta un brasero eléctrico</h1>
-  <GuideMeta updated={pa.hasta} sources={[["Repsol: cuánto consume un brasero eléctrico", "https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-un-brasero-electrico/"], ["Selectra: brasero de mesa camilla o radiador", "https://selectra.es/energia/noticias/brasero-2026-mesa-camilla-radiador-consumo"], ["Red Eléctrica: precios PVPC", "https://www.ree.es/es/apidatos"]]}>
+  <GuideMeta updated={pa.hasta} sources={[["Repsol: cuánto consume un brasero eléctrico", "https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-un-brasero-electrico/"], ["Selectra: brasero de mesa camilla o radiador", "https://selectra.es/energia/noticias/brasero-2026-mesa-camilla-radiador-consumo"], ["Consumer: ¿tu calefactor eléctrico es peligroso?", "https://www.consumer.es/economia-domestica/sociedad-consumo/tu-calefactor-electrico-es-peligroso.html"], ["Xataka Home: peligros de los braseros y cómo usarlos con seguridad", "https://www.xatakahome.com/a-fondo/braseros-para-calentar-a-casa-peligros-que-tienen-consejos-para-usarlos-seguridad"], ["Red Eléctrica: precios PVPC", "https://www.ree.es/es/apidatos"]]}>
     <p class="lead">Un brasero eléctrico tiene <strong>entre 400 y 900 W</strong>. Una tarde de 5 horas en la mesa camilla gasta de 2 a 4,5 kWh: menos que un radiador, porque solo calienta las piernas bajo la falda de la mesa.</p>
 
     <CosteTabla caption="Coste de una tarde con el brasero" unidad="Por tarde" rows={[
@@ -53,8 +53,21 @@ const faqs = [["¿Cuánto gasta un brasero eléctrico por hora?", "Lo que marca 
       <h2>Un ejemplo de invierno</h2>
       <p>Un brasero de 900 W usado 5 horas por tarde, la mitad del tiempo en alto y la otra mitad en bajo, gasta unos 3,4 kWh por tarde. En un mes de 20 tardes son unos 68 kWh. Si la mayoría de esas horas caen entre las 18:00 y las 22:00 de un día laborable, que es la franja más cara, el mismo uso un sábado por la tarde sale bastante más barato, como se ve en el gráfico de arriba.</p>
 
-      <h2>Seguridad</h2>
-      <p>No lo tapes con ropa dentro de la falda ni lo uses con una alargadera fina: un brasero de 900 W necesita un enchufe en buen estado. Apágalo al levantarte de la mesa y no lo dejes encendido mientras duermes.</p>
+      <h2>Lo que cuesta un invierno entero</h2>
+      <p>La tabla de arriba da el coste de una tarde, pero el brasero se usa meses seguidos. Suponiendo cuatro meses de frío, de noviembre a febrero, con 20 tardes al mes de 5 horas, salen unas 80 tardes por invierno. Con un brasero de 400 W, o uno de 900 W que pasa casi todo el rato en el nivel bajo, son unos 2-2,25 kWh por tarde: entre 160 y 180 kWh en toda la temporada. Si lo dejas siempre en alto, la cuenta sube a unos 360 kWh, lo mismo que calentar la habitación con un radiador de 1.500 W al 60 %.</p>
+      <p>Esa diferencia de unos 180 kWh por invierno es lo que separa usar bien el brasero de usarlo mal, y depende casi solo de dos cosas: que la falda de la mesa sea gruesa y llegue al suelo, y que bajes el nivel en cuanto notes calor. Para hacerte una idea de lo que pesa en tu factura, compáralo con el consumo de una casa media en <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+      <p>Si quieres saber cuánto gasta de verdad el tuyo, un enchufe medidor de consumo, que se vende en ferreterías y tiendas de electrónica, te dice los kWh exactos de una tarde. Con termostato, el brasero se enciende y apaga solo, y el consumo real suele quedar por debajo de su potencia máxima.</p>
+
+      <h2>Seguridad y errores habituales</h2>
+      <p>El brasero eléctrico no produce humo ni gases, a diferencia de los de picón o carbón, que pueden liberar monóxido de carbono, un gas tóxico que no huele. Eso no lo convierte en un aparato sin riesgo: según los datos de Fundación Mapfre que recoge Consumer, en 2020 hubo 17.037 incendios en viviendas en España con 119 fallecidos, y los aparatos que producen calor estuvieron detrás del 16,4 % de los incendios mortales. Los errores que más se repiten con el brasero son estos:</p>
+      <ul>
+        <li><strong>Enchufarlo a una regleta o una alargadera fina.</strong> Un brasero de 900 W junto a otros aparatos puede sobrecargarla y calentar el cable. Enchúfalo directamente a la pared y revisa que la clavija no esté ennegrecida.</li>
+        <li><strong>Secar ropa sobre él o meter mantas sueltas bajo la mesa.</strong> Los flecos de la falda o una manta caída sobre la rejilla son el origen típico de los incendios de mesa camilla.</li>
+        <li><strong>Quedarse dormido con él encendido.</strong> Desenchúfalo antes de irte a dormir y al salir de casa. Consumer desaconseja tener cualquier calefactor funcionando más de tres horas seguidas sin vigilancia.</li>
+        <li><strong>Seguir usándolo con la rejilla rota.</strong> Si la protección está dañada, el aparato ya no es seguro, por barato que sea.</li>
+        <li><strong>Olvidarse de mascotas y niños.</strong> El hueco bajo la mesa camilla es un sitio caliente al que les gusta meterse; un brasero con rejilla y protección contra sobrecalentamiento reduce el riesgo de quemaduras.</li>
+      </ul>
+      <p>Al comprarlo, busca uno con <strong>termostato y apagado automático por sobrecalentamiento</strong>: además de ser más seguro, gasta menos porque no está al máximo todo el rato.</p>
 
       <h2>Preguntas frecuentes</h2>
       {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
