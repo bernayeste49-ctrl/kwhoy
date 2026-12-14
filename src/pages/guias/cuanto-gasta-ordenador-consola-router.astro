@@ -1,0 +1,128 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const path = '/guias/cuanto-gasta-ordenador-consola-router/';
+const title = 'Cuánto gasta un ordenador, una consola y el router: por hora, al mes y en reposo';
+const description = 'Consumo real de un portátil, un PC de sobremesa o gaming, PS5, Xbox Series, Switch, el router y el decodificador, con lo que cuesta cada uno al precio actual de la luz.';
+
+// Ejemplo de casa: kWh al mes
+const ej = {
+  portatil: 0.05 * 8 * 22,
+  gaming: 0.5 * 2 * 30,
+  ps5: 0.215 * 2 * 30,
+  router: 0.006 * 24 * 30,
+  deco: 0.002 * 24 * 30,
+};
+const ejTotal = Object.values(ej).reduce((a, b) => a + b, 0);
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+
+const faqs = [
+  ['¿Cuánto gasta una PS5 por hora?', 'Según las fichas de Sony, una PS5 jugando consume entre 197 y 219 W, es decir, unos 0,2 kWh por hora. En el menú baja a unos 45 W y en modo reposo básico, a 0,3 W. A eso hay que sumar la tele.'],
+  ['¿Un ordenador con fuente de 750 W gasta 750 W?', 'No. La potencia de la fuente es el máximo que puede entregar, no lo que consume. Un PC así navegando o en ofimática puede quedarse en 80-120 W, y solo jugando a tope se acerca a los 500-600 W.'],
+  ['¿Compensa apagar el router por la noche?', 'Ahorra poco: con un router de 6 W, apagarlo 8 horas cada noche son unos 17 kWh al año. Si de él dependen la alarma, las cámaras o el teléfono fijo, mejor dejarlo encendido.'],
+  ['¿Qué gasta más, un portátil o un sobremesa?', 'Para el mismo trabajo, el portátil. La agencia francesa ADEME, citada por Endesa, calcula que un portátil gasta al menos un 50 % menos que un sobremesa, y hasta un 85 % menos según el uso.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un ordenador, una consola y el router</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['Sony PlayStation: información de diseño ecológico de PS5', 'https://www.playstation.com/en-ie/legal/ecodesign/'],
+    ['Microsoft: consumo de referencia de Xbox Series X|S', 'https://learn.microsoft.com/en-us/gaming/sustainability/lab-platform-baselines'],
+    ['Nintendo: eficiencia energética de las consolas Switch', 'https://nintendo.co.uk/Corporate/Consumer-Information/Eco-design/Information-about-energy-efficiency-and-eco-design-of-Nintendo-Switch-family-consoles-2026830.html'],
+    ['Repsol: cuánto consume un ordenador', 'https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-ordenador/'],
+    ['Repsol: cuánto consume un router', 'https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-un-router/'],
+    ['Selectra: consumo del router y el decodificador 24 horas', 'https://selectra.es/energia/noticias/decodificador-router-2026-consumo-24-horas'],
+    ['Endesa: consumo de un setup gaming', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cuanto-consume-setup-gaming-ahorrar-luz'],
+    ['Endesa: portátil frente a sobremesa', 'https://www.endesa.com/es/blog/blog-de-endesa/consejos-de-ahorro/consumo-ordenador-portatil-sobremesa'],
+    ['Comisión Europea: límites de consumo en espera y espera en red', 'https://energy-efficient-products.ec.europa.eu/product-list/standby-networked-standby-and-mode_en'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Lo que de verdad pesa en la factura es <strong>un PC gaming o una consola potente durante horas</strong>: una PS5 jugando consume unos 200 W y un ordenador gaming con su monitor puede pasar de 500 W. Un portátil o una Switch gastan muy poco, y el router consume poco pero no se apaga nunca.</p>
+
+    <CosteTabla caption="Coste de una hora de uso" unidad="Por hora" rows={[
+      { n: 'Portátil trabajando (≈50 W)', kwh: 0.05, mes: 176 },
+      { n: 'Sobremesa de oficina con monitor (≈200 W + 40 W)', kwh: 0.24, mes: 176 },
+      { n: 'PC gaming jugando, con monitor (≈450 W + 40 W)', kwh: 0.49, mes: 60 },
+      { n: 'PS5 jugando (197-219 W según modelo)', kwh: 0.215, mes: 60 },
+      { n: 'Xbox Series X jugando (154 W)', kwh: 0.154, mes: 60 },
+      { n: 'Xbox Series S jugando (74 W)', kwh: 0.074, mes: 60 },
+      { n: 'Nintendo Switch en modo TV (6-7 W)', kwh: 0.007, mes: 60 },
+    ]} />
+    <p class="muted">Al mes: ordenadores de trabajo, 8 horas en 22 días laborables; PC gaming y consolas, 2 horas al día. No incluye la televisión. Los vatios de las consolas son los que publican Sony, Microsoft y Nintendo; los de los ordenadores, valores típicos dentro de los rangos de Repsol y Endesa.</p>
+
+    <CosteTabla caption="Aparatos que están encendidos todo el día" unidad="Por día" rows={[
+      { n: 'Router de fibra (≈6 W, 24 horas)', kwh: 0.144, mes: 30 },
+      { n: 'Router potente con wifi y todos los puertos (≈20 W)', kwh: 0.48, mes: 30 },
+      { n: 'Decodificador de TV en espera conectada (≈2 W)', kwh: 0.048, mes: 30 },
+    ]} />
+
+    <PerfilHorario horas={3} aparato="el ordenador o la consola" />
+
+    <section class="prose">
+      <h2>Por qué un ordenador puede gastar 30 W o 600 W</h2>
+      <p>Un ordenador no tiene un consumo fijo: pide a la red lo que necesitan en cada momento el procesador, la tarjeta gráfica, los discos y los ventiladores. Escribiendo un documento o con el navegador abierto, casi todo está en reposo. Al jugar o renderizar vídeo, la gráfica se pone a trabajar y el consumo se multiplica.</p>
+      <p>Por eso los rangos son tan amplios. Repsol sitúa los portátiles entre 30 y 140 W y los sobremesa normales entre 150 y 250 W; un PC gaming rara vez baja de 300 W jugando y puede llegar a 500-700 W en los equipos más potentes. Endesa calcula que una gráfica de gama media consume 180-220 W y una de gama alta, hasta 450 W, y que un monitor de 27 pulgadas a 144 Hz añade 30-50 W.</p>
+      <p>El portátil gana por diseño: está pensado para funcionar con batería, así que todos sus componentes priorizan gastar poco. Según la agencia francesa ADEME, que cita Endesa, un portátil consume al menos la mitad que un sobremesa para el mismo trabajo, y hasta un 85 % menos.</p>
+
+      <h2>Consolas: lo que dicen Sony, Microsoft y Nintendo</h2>
+      <p>Sony, Microsoft y Nintendo publican los consumos medidos de sus consolas, así que aquí hay datos de fabricante, no estimaciones:</p>
+      <ul>
+        <li><strong>PS5:</strong> entre 197 y 219 W jugando, según el modelo; la PS5 Pro, unos 215 W. En el menú principal ronda los 43-46 W y viendo una película en streaming, unos 55 W. Es decir, usarla para ver Netflix gasta más del doble que hacerlo desde la propia tele.</li>
+        <li><strong>Xbox Series X:</strong> unos 154 W jugando. <strong>Series S:</strong> unos 74 W, la mitad.</li>
+        <li><strong>Nintendo Switch:</strong> 7 W jugando en la tele el modelo original y 6 W el OLED. Treinta veces menos que una PS5.</li>
+      </ul>
+      <p>Lo que cambia mucho entre consolas es el <strong>modo reposo</strong>. En una PS5, el reposo básico consume 0,3 W; si dejas activadas la conexión a internet, las descargas y la carga de mandos por USB, sube a 3,2-4,7 W. Parece poco, pero son 24 horas al día: unos 30-40 kWh al año solo por tenerla en espera con todo activado. En Xbox, el modo «Ahorro de energía» apaga la consola de verdad, mientras que «Suspensión» la deja preparada para arrancar al instante a cambio de gastar más en espera.</p>
+
+      <h2>El router y el decodificador: poco, pero sin parar</h2>
+      <p>Repsol estima que un router estándar consume entre 5 y 10 W. La tabla de Vantiva que recoge Selectra da un abanico mayor: de 1,4 W con un solo puerto conectado a 21,5 W en los modelos con todos los puertos y el wifi activos. Los decodificadores de televisión consumen 1-2 W en espera conectada y 0,3-0,5 W en espera simple.</p>
+      <p>Con 6 W todo el año, un router gasta unos 53 kWh; con 10 W, unos 88 kWh. Es poco por hora, pero como funciona 8.760 horas al año, acaba gastando más que una consola que se usa un rato al día. Por eso la OCU lo señala como el aparato en espera que más cuesta en una casa.</p>
+      <p>Desde 2025 la normativa europea de diseño ecológico limita a 0,5 W el consumo en espera y apagado de los aparatos nuevos (0,8 W si muestran información, como un reloj), y a partir de 2027 fija límites de 2 a 7 W para la espera en red, según el tipo de aparato. Un router o una consola de hace años puede estar bastante por encima.</p>
+
+      <h2>Ejemplo: una casa con teletrabajo y videojuegos</h2>
+      <p>Pongamos un piso donde una persona teletrabaja con portátil 8 horas los días laborables, otra juega 2 horas al día en un PC gaming, por la tarde se juega otras 2 horas a la PS5, y el router y el decodificador están siempre encendidos. Con los datos anteriores y el precio medio de los últimos 30 días:</p>
+      <ul>
+        <li>Portátil: {kwh(ej.portatil)} kWh al mes, {eur(ej.portatil)}.</li>
+        <li>PC gaming con monitor: {kwh(ej.gaming)} kWh al mes, {eur(ej.gaming)}.</li>
+        <li>PS5: {kwh(ej.ps5)} kWh al mes, {eur(ej.ps5)} (sin contar la tele).</li>
+        <li>Router de 6 W: {kwh(ej.router)} kWh al mes, {eur(ej.router)}.</li>
+        <li>Decodificador: {kwh(ej.deco)} kWh al mes, {eur(ej.deco)}.</li>
+      </ul>
+      <p>En total, unos <strong>{kwh(ejTotal)} kWh al mes ({eur(ejTotal)})</strong>. La mitad se la lleva el PC gaming, aunque se usa casi tres veces menos horas que el portátil. Si ese jugador usara una Switch, su parte bajaría a menos de medio kWh al mes. Para comparar con el resto de la casa, mira <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Confundir la fuente con el consumo.</strong> Una fuente de 750 W o un cargador de 100 W indican el máximo que pueden dar. El consumo real casi siempre es bastante menor.</li>
+        <li><strong>Usar la consola como reproductor.</strong> Ver series en la PS5 gasta unos 55 W más la tele; la aplicación de la propia televisión o un dispositivo de streaming gastan una fracción.</li>
+        <li><strong>Dejar todo activado en reposo.</strong> Descargas automáticas, encendido remoto y carga de mandos están bien si los usas; si no, son vatios de más las 24 horas.</li>
+        <li><strong>Apagar el router sin pensar.</strong> Ahorra pocos euros al año, pero corta el teléfono fijo si va por internet, las cámaras y las alarmas que avisan por wifi. Si tu alarma depende de internet, déjalo siempre encendido.</li>
+        <li><strong>Olvidar el salvapantallas.</strong> Un salvapantallas animado no ahorra nada: el monitor sigue encendido. Lo que ahorra es que la pantalla se apague y el equipo pase a suspensión.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Configura la suspensión.</strong> Que la pantalla se apague a los pocos minutos y el equipo se suspenda si no lo usas. Si vas a estar horas fuera, apágalo del todo.</li>
+        <li><strong>Usa una regleta con interruptor</strong> para el escritorio o el mueble de la tele: monitor, altavoces, impresora y consola dejan de consumir en espera con un solo clic. El router, mejor aparte.</li>
+        <li><strong>Limita los FPS.</strong> En el PC, fijar los fotogramas a la frecuencia del monitor evita que la gráfica trabaje de más sin que lo notes en pantalla.</li>
+        <li><strong>Deja las descargas grandes para la noche.</strong> Si la consola o el PC tienen que bajar un juego o una actualización, programa la descarga de madrugada: el consumo es el mismo, pero en periodo valle el kWh suele costar mucho menos.</li>
+        <li><strong>Juega fuera de punta cuando puedas.</strong> Entre semana, de 18:00 a 22:00 es periodo punta, justo cuando más se juega. Los fines de semana todo el día es valle. Para un PC de 0,5 kWh por hora, la diferencia se nota; mira el <a href="/">precio de la luz de hoy</a> o la <a href="/guias/horarios-punta-llano-valle/">guía de horarios</a>.</li>
+      </ol>
+      <p>Si quieres calcular tu propio equipo, la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a> te da el coste con la hora exacta. Y si lo tuyo es la tele, en <a href="/guias/cuanto-gasta-television/">cuánto gasta una televisión</a> tienes el consumo según las pulgadas.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

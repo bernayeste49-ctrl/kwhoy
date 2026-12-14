@@ -6,9 +6,14 @@ import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (v: number) => (v * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+// Ejemplo: tarde de laborable de 17:00 a 22:00 (1 hora en llano y 4 en punta)
+const tarde = (kwhHora: number) => kwhHora * (pa.llano + 4 * pa.punta);
 const path = '/guias/cuanto-gasta-calefaccion-electrica/';
 const title = 'Cuánto gasta la calefacción eléctrica: radiador, calefactor, emisor o bomba de calor';
 const description = 'Cuánto cuesta por hora y al mes un radiador de aceite, un calefactor, un emisor térmico o una bomba de calor con el precio actual de la luz, y cuál sale más barato.';
@@ -24,6 +29,8 @@ const faqs = [
     ['IDAE: Guía práctica de la energía', 'https://www.idae.es/sites/default/files/documentos/Guia-de-la-energia-idae/Guia_Energia_2007.pdf'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
     ['MITECO: periodos horarios del peaje 2.0TD', 'https://www.miteco.gob.es/es/energia/energia-electrica/electricidad/peajes.html'],
+    ['Consumer (Eroski): ¿tu calefactor eléctrico es peligroso?', 'https://www.consumer.es/economia-domestica/sociedad-consumo/tu-calefactor-electrico-es-peligroso.html'],
+    ['Reglamento Delegado (UE) 2015/1186, etiquetado de aparatos de calefacción local', 'https://www.boe.es/doue/2015/193/L00020-00042.pdf'],
   ]}>
     <p class="lead">Todos los radiadores y calefactores eléctricos convierten 1 kWh de luz en 1 kWh de calor: <strong>lo que gastan depende de su potencia y de las horas que estén encendidos</strong>, no de la tecnología. La única forma eléctrica de calentar mucho más barato es la bomba de calor.</p>
 
@@ -50,6 +57,27 @@ const faqs = [
       </ul>
       <p>Para el baño también hay toalleros eléctricos; en <a href="/guias/cuanto-gasta-toallero-electrico/">cuánto gasta un toallero eléctrico</a> tienes su coste según las horas de uso.</p>
       <p>Si quieres ver todas las medidas juntas (temperatura, ventanas, horas y un ejemplo de cuánto se ahorra en un piso), lee <a href="/guias/como-ahorrar-luz-invierno/">cómo ahorrar luz en invierno</a>.</p>
+
+      <h2>Ejemplo con números: el salón en una tarde de enero</h2>
+      <p>Pongamos un salón de un piso que se calienta un día laborable de 17:00 a 22:00, que es cuando la mayoría de la gente está en casa. De esas cinco horas, la primera cae en periodo llano y las otras cuatro, en punta. Con los precios medios de los últimos 30 días:</p>
+      <ul>
+        <li><strong>Calefactor de 2.000 W a tope:</strong> 10 kWh en la tarde, unos {eur(tarde(2))}. Es el caso típico de quien lo enciende para «calentar rápido» y luego se olvida de bajarlo.</li>
+        <li><strong>Radiador de aceite de 1.500 W con termostato</strong> (encendido un 60 % del tiempo): 4,5 kWh, unos {eur(tarde(0.9))}.</li>
+        <li><strong>Split con bomba de calor</strong> dando el mismo calor: unos 2,9 kWh, unos {eur(tarde(0.57))}.</li>
+      </ul>
+      <p>Multiplicado por los 22 laborables de un mes, el calefactor sin control gasta unos 220 kWh, el radiador con termostato unos 99 kWh y la bomba de calor unos 63 kWh: unos {eur(22 * (tarde(2) - tarde(0.57)))} de diferencia al mes entre el primero y el último, solo por cambiar de aparato. Si tu casa ya tiene aire acondicionado con modo calor, ese es el primer cambio que conviene probar.</p>
+      <p>El mismo cálculo explica por qué importa tanto la hora: esa franja de 18:00 a 22:00 es la más cara de la tarifa PVPC entre semana. Calentar la estancia antes de las 18:00 y dejar que el termostato solo mantenga la temperatura reduce los kWh que caen en punta. Los fines de semana todas las horas son valle, así que ahí da igual cuándo la enciendas.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <p>Un aparato de 1.500 o 2.000 W mueve mucha corriente durante horas, y eso tiene consecuencias más allá de la factura. Estos son los fallos que más se repiten:</p>
+      <ul>
+        <li><strong>Enchufarlo a una regleta.</strong> Conéctalo directamente a la pared y no compartas regleta con otros aparatos potentes. Si el enchufe o la clavija se calientan, se ennegrecen o huelen a quemado, deja de usarlo y cámbialos.</li>
+        <li><strong>Ponerlo demasiado cerca de muebles y telas.</strong> Consumer recomienda dejar al menos un metro hasta sofás, sillones, cortinas y ropa.</li>
+        <li><strong>Secar ropa encima o taparlo.</strong> El aparato se sobrecalienta, gasta igual y puede provocar un incendio. Tampoco lo metas bajo una mesa: para eso existen los braseros, que tienen su propia <a href="/guias/cuanto-gasta-brasero-electrico/">guía de consumo</a>.</li>
+        <li><strong>Usarlo en el baño junto a la ducha.</strong> Mantenlo al menos a un metro de la bañera o la ducha, sobre un suelo estable, y no lo toques con las manos mojadas.</li>
+        <li><strong>Dormir con él encendido.</strong> Mejor apagarlo antes de acostarse y elegir modelos con apagado automático si se vuelcan y protección contra sobrecalentamiento.</li>
+        <li><strong>Fiarse del «bajo consumo».</strong> Los aparatos de calefacción local eléctricos están excluidos del reglamento europeo de etiquetado de estos equipos (Reglamento Delegado 2015/1186), así que no llevan una letra de la A a la G que permita comparar. Lo que de verdad cuenta es la potencia, el termostato y las horas de uso.</li>
+      </ul>
 
       <h2>Trucos para pagar menos</h2>
       <ol>
