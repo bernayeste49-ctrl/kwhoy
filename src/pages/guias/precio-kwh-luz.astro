@@ -75,6 +75,15 @@ const faqs = [
       <h2>Cuánto es un precio "bueno"</h2>
       <p>No hay una cifra fija, porque depende de la época del año. Lo útil es comparar cada hora con la media de los últimos días. En la portada de kWhoy cada hora aparece en verde, amarillo o rojo según si está en el tercio más barato, intermedio o más caro de ese día.</p>
 
+      <h2>Precio del kWh y precio de la potencia: dos cosas distintas</h2>
+      <p>Un error común al comparar tarifas es mirar solo el precio del kWh. La factura tiene dos partes: la energía que consumes, que se paga por kWh, y la potencia que tienes contratada, que se paga por kW y día aunque no enciendas nada. Una tarifa con el kWh más barato pero la potencia cara puede salir peor para una casa con poco consumo. Para comparar bien hay que calcular la factura completa con tus propios datos, por ejemplo con el <a href="/simulador-factura-luz/">simulador de factura</a>.</p>
+
+      <h2>Por qué el precio sube en invierno y baja en primavera</h2>
+      <p>En primavera suele haber mucha producción hidráulica, eólica y solar, y la demanda es moderada porque no hace falta ni calefacción ni aire acondicionado. Eso empuja los precios a la baja, y en algunas horas de mediodía la energía llega a costar casi nada en el mercado. En invierno ocurre lo contrario: anochece antes, la solar produce menos horas, la demanda sube por la calefacción y entran más centrales de gas, que marcan precios más altos. Por eso comparar el precio de un mes con el del anterior no dice mucho; es mejor compararlo con el mismo mes del año pasado.</p>
+
+      <h2>Cómo convertir €/MWh a €/kWh</h2>
+      <p>Las noticias y el mercado mayorista suelen dar el precio en euros por megavatio hora (€/MWh). Un MWh son 1.000 kWh, así que basta con dividir entre 1.000: 120 €/MWh son 0,12 €/kWh. Recuerda que ese precio todavía no incluye los peajes, los cargos, el impuesto eléctrico ni el IVA.</p>
+
       <h2>Preguntas frecuentes</h2>
       {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
     </section>
