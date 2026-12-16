@@ -16,7 +16,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gasta una lavadora por lavado (complementa la de mejores horas) (cuanto-gasta-lavadora)
 - [x] Cuánto gasta una televisión (cuanto-gasta-television)
 - [x] Cuánto gasta un ordenador, una consola y el router (cuanto-gasta-ordenador-consola-router)
-- [ ] Cuánto gastan los aparatos en standby (modo espera)
+- [x] Cuánto gastan los aparatos en standby (modo espera) (cuanto-gastan-aparatos-standby)
 - [ ] Cuánto gasta una freidora de aire
 - [ ] Cuánto gasta un microondas
 - [ ] Cuánto gasta un hervidor de agua

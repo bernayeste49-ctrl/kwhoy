@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const path = '/guias/cuanto-gastan-aparatos-standby/';
+const title = 'Cuánto gastan los aparatos en standby (modo espera) y cuáles conviene desenchufar';
+const description = 'Cuántos kWh al año gastan la impresora, el router, el equipo de música o el altavoz inteligente en espera, qué límites marca la normativa europea, cómo medir tu consumo fantasma y qué desenchufar sin problemas.';
+
+// 1 W encendido todo el año
+const unVatio = 8.76;
+// Ejemplo de casa con cifras anuales de la OCU (kWh/año)
+const ej = { impresora: 52.6, router: 35.0, cadena: 35.0, altavoz: 26.3, tele: 0.5 * 8.76 };
+const ejTotal = Object.values(ej).reduce((a, b) => a + b, 0);
+const ahorro = ej.impresora + ej.cadena;
+const idaeStandby = 3487 * 0.066;
+
+const faqs = [
+  ['¿Cuánto gasta un aparato en standby?', 'Un aparato nuevo vendido en la UE desde mayo de 2025 no puede pasar de 0,5 W en espera, o de 0,8 W si muestra un reloj o información: entre 4,4 y 7 kWh al año. Los que se quedan conectados a la red, como el router o la impresora wifi, gastan bastante más: la OCU calcula 52,6 kWh al año para una impresora y 35 kWh para un router.'],
+  ['¿Cuánto supone el standby en la factura?', 'En el estudio SPAHOUSEC del IDAE, el consumo en espera fue el 6,6 % de la electricidad de los hogares, unos 230 kWh al año en una casa media. La OCU calcula que en una casa con muchos aparatos se superan los 400 kWh al año en reposo.'],
+  ['¿Qué aparatos no conviene desenchufar?', 'El frigorífico y el congelador, la caldera o la aerotermia si tienen protección antihielo, la alarma y el router si de él dependen el teléfono, la teleasistencia o las cámaras. La impresora de tinta se puede desenchufar, pero apagándola antes con su botón.'],
+  ['¿Sirven las regletas con interruptor?', 'Sí. Cortan la corriente a todo lo que tienen conectado, así que el consumo en espera de esos aparatos pasa a cero. Son útiles para el mueble de la tele o la mesa del ordenador, donde hay varios aparatos que se usan a la vez.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gastan los aparatos en standby</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: cómo reducir el consumo en standby', 'https://www.ocu.org/vivienda-y-energia/gas-luz/noticias/reducir-consumo-standby'],
+    ['Reglamento (UE) 2023/826 sobre consumo en modo desactivado, preparado y preparado en red (DOUE)', 'https://www.boe.es/doue/2023/103/L00029-00047.pdf'],
+    ['Comisión Europea: límites de consumo en espera y espera en red', 'https://energy-efficient-products.ec.europa.eu/product-list/standby-networked-standby-and-mode_en'],
+    ['IDAE: Análisis del consumo energético del sector residencial en España (SPAHOUSEC)', 'https://www.miteco.gob.es/content/dam/miteco/images/es/rcianalisisconsumosidae_tcm30-178844.pdf'],
+    ['Selectra: cuánto gastan los aparatos en espera en 2026', 'https://selectra.es/energia/noticias/aparatos-espera-2026-consumo-piloto-rojo'],
+    ['Canon: manual de usuario, cómo desenchufar la impresora', 'https://ij.manual.canon/ij/webmanual/Manual/All/TS8700%20series/ES/UG/ug-163.html'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Un aparato moderno en espera gasta muy poco: <strong>como mucho 0,5 W</strong>, unos {kwh(0.5 * unVatio)} kWh al año. El problema son los que se quedan conectados a la red, como el router, la impresora wifi o el altavoz inteligente, que gastan entre 25 y 55 kWh al año cada uno. Sumados, el IDAE midió que el standby es <strong>el 6,6 % de la electricidad de una casa</strong>.</p>
+
+    <CosteTabla caption="Coste de un año en espera" unidad="Al año" rows={[
+      { n: 'Aparato nuevo en espera, límite legal (0,5 W)', kwh: 0.5 * unVatio },
+      { n: 'En espera con reloj o pantalla, límite legal (0,8 W)', kwh: 0.8 * unVatio },
+      { n: 'Decodificador o altavoz en espera en red, límite legal (2 W)', kwh: 2 * unVatio },
+      { n: 'Altavoz inteligente (OCU)', kwh: 26.3 },
+      { n: 'Caldera de gas, parte eléctrica (OCU)', kwh: 27.2 },
+      { n: 'Router wifi (OCU)', kwh: 35.0 },
+      { n: 'Equipo de música (OCU)', kwh: 35.0 },
+      { n: 'Impresora (OCU)', kwh: 52.6 },
+    ]} />
+    <p class="muted">El standby consume las 24 horas, así que lo que pagas de verdad se acerca a la columna «media». Las cifras de la OCU son consumos anuales en reposo; los límites legales, el máximo que puede gastar un aparato nuevo.</p>
+
+    <section class="prose">
+      <h2>Por qué gasta un aparato apagado</h2>
+      <p>Cuando apagas la tele con el mando no la apagas: la dejas esperando. Una parte del circuito sigue alimentada para recibir la señal del mando, mantener la hora, escuchar la red wifi o encender un piloto. A eso se suma el transformador: muchos aparatos llevan una fuente de alimentación que convierte los 230 V del enchufe a la tensión que necesitan, y esa conversión tiene pérdidas mientras haya corriente, aunque el aparato no haga nada.</p>
+      <p>La normativa distingue tres situaciones. El <strong>modo desactivado</strong> es el aparato apagado pero enchufado, sin ninguna función. El <strong>modo preparado</strong> (lo que llamamos standby) mantiene la reactivación, por ejemplo con el mando, y a veces un reloj o una pantalla. Y el <strong>modo preparado en red</strong> es el que permite encender el aparato desde el móvil, recibir trabajos de impresión o responder a «oye, enciende la luz». Este último es el que más gasta, porque mantiene la conexión activa.</p>
+      <p>Un vatio parece nada, pero un aparato en espera está así casi todo el día. <strong>1 W durante un año son {kwh(unVatio)} kWh</strong>, unos {eur(unVatio)} con el precio medio del último mes. Un router que consume 4 W todo el año gasta unos 35 kWh, lo mismo que unas 40 coladas de algodón a 40 °C (unos 0,9 kWh cada una, según las pruebas de la OCU que recogemos en <a href="/guias/cuanto-gasta-lavadora/">cuánto gasta una lavadora</a>).</p>
+
+      <h2>Qué dice la normativa europea</h2>
+      <p>Desde el 9 de mayo de 2025 se aplica el Reglamento (UE) 2023/826, que sustituye al de 2008. Para los aparatos nuevos que se venden en la UE fija estos máximos:</p>
+      <ul>
+        <li><strong>Modo desactivado:</strong> 0,5 W, que bajará a 0,3 W dos años después de la entrada en aplicación.</li>
+        <li><strong>Espera con solo reactivación:</strong> 0,5 W.</li>
+        <li><strong>Espera con reloj o información en pantalla:</strong> 0,8 W (1 W en secadoras).</li>
+        <li><strong>Espera en red:</strong> 2 W para la mayoría de aparatos conectados, y 8 W para los equipos de red de alta disponibilidad, como routers y módems, que bajarán a 7 W dos años después.</li>
+      </ul>
+      <p>Además, los aparatos tienen que pasar solos a bajo consumo cuando no se usan: como mucho a los 20 minutos en general, y con plazos propios para las cafeteras, por ejemplo 5 minutos en las de goteo con jarra aislada. Las teles tienen su propio reglamento, que explicamos en <a href="/guias/cuanto-gasta-television/">cuánto gasta una televisión</a>.</p>
+      <p>El matiz importante: <strong>estos límites solo obligan a lo que se vende nuevo</strong>. Un equipo de música, un decodificador o una impresora de hace diez años puede gastar varias veces más. La Comisión Europea calcula que, gracias a estas normas, el consumo medio en espera de los aparatos bajó de 3 W a 1,9 W entre los que se midieron hasta 2020.</p>
+
+      <h2>Un ejemplo con números</h2>
+      <p>Pongamos un piso con impresora wifi, router, equipo de música, altavoz inteligente y una tele que se apaga con el mando. Con las cifras anuales de la OCU y el límite legal de 0,5 W para la tele, la suma es de <strong>{kwh(ejTotal)} kWh al año</strong>: unos {eur(ejTotal)} al precio medio del último mes, sin hacer nada.</p>
+      <p>Para comparar: el 6,6 % que midió el IDAE, aplicado a los 3.487 kWh de un hogar medio, son unos {kwh(idaeStandby)} kWh al año en espera. El ejemplo está por debajo porque no cuenta el microondas, el ordenador, la consola, los cargadores ni el decodificador. La OCU calcula que en casas con muchos aparatos se superan los 400 kWh al año en reposo.</p>
+      <p>Si en ese piso desenchufas la impresora cuando no la usas y pones el equipo de música en una regleta con interruptor, te ahorras {kwh(ahorro)} kWh al año, unos {eur(ahorro)}. El router y el altavoz se quedan como están: su función es estar disponibles.</p>
+
+      <h2>Cómo saber cuánto gasta tu casa en espera</h2>
+      <p>Hay dos formas de medirlo sin adivinar.</p>
+      <ol>
+        <li><strong>Mira tu consumo de madrugada.</strong> En el área de clientes de tu distribuidora o en Datadis puedes ver el consumo hora a hora. Entre las 3 y las 5 de la madrugada casi nadie usa nada, así que lo que marque esa hora es tu consumo de base. Si una hora gasta 0,1 kWh, tu casa tiene unos 100 W encendidos de forma continua. Parte será el frigorífico, que funciona a ciclos: uno que gaste 250 kWh al año supone de media unos 29 W. Lo que sobre es, sobre todo, standby.</li>
+        <li><strong>Usa un medidor de enchufe.</strong> Se conecta entre el enchufe y el aparato y marca los vatios. Mide cada aparato apagado con el mando y anota los que pasen de 1 W: esos son los candidatos a regleta.</li>
+      </ol>
+      <p>Si tu consumo de madrugada es alto y no sabes por qué, apaga los automáticos del cuadro uno a uno (menos el del frigorífico) mientras miras el medidor o la curva del día siguiente. Así localizas el circuito que gasta.</p>
+
+      <h2>Errores habituales y qué no desenchufar</h2>
+      <ul>
+        <li><strong>Desenchufar la impresora a lo bruto.</strong> En las de tinta, cortar la corriente sin apagarlas antes puede dejar el cabezal sin tapar: el manual de Canon advierte de que puede secarse o atascarse. Apágala con su botón, espera a que se apague la luz y luego corta la regleta.</li>
+        <li><strong>Apagar la caldera o la aerotermia de la segunda residencia.</strong> Su consumo en espera es pequeño frente a lo que cuesta una avería por congelación del circuito, que es justo lo que evita la protección antihielo.</li>
+        <li><strong>Desconectar el router del que depende algo.</strong> Si por él funcionan el teléfono fijo, la teleasistencia de una persona mayor, la alarma o las cámaras, no lo apagues.</li>
+        <li><strong>Obsesionarse con los cargadores.</strong> Un cargador moderno sin el móvil conectado gasta muy poco. Desenchufarlo está bien por seguridad, pero el ahorro está en los aparatos que pasan de varios vatios, no en los que no llegan a uno.</li>
+        <li><strong>Desenchufar el frigorífico o el congelador.</strong> No están en espera: están trabajando. Solo tiene sentido vaciarlos y desconectarlos en ausencias de semanas, como sugiere la OCU para las vacaciones largas.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas importa</h2>
+      <p>El standby no se puede mover a las horas baratas como la lavadora: consume igual las 24 horas. Pero sí cambia lo que pagas por él según la hora. En días laborables, de 8:00 a 24:00 se paga a precio de llano o punta (lo detallamos en <a href="/guias/horarios-punta-llano-valle/">horarios punta, llano y valle</a>), y son justo las horas en que mucha gente está fuera de casa. Apagar la regleta del salón al salir por la mañana corta el consumo en espera en las horas más caras, que es donde más se nota.</p>
+      <ol>
+        <li><strong>Agrupa en regletas con interruptor</strong> lo que se usa a la vez: tele, barra de sonido, consola y decodificador en una; ordenador, monitor, altavoces e impresora en otra.</li>
+        <li><strong>Desactiva el encendido por red</strong> en la tele y la consola si no lo usas. En la guía de <a href="/guias/cuanto-gasta-ordenador-consola-router/">ordenador, consola y router</a> está cuánto sube el reposo de una PS5 con todo activado.</li>
+        <li><strong>Usa un enchufe programable</strong> para lo que no necesitas de noche, si no depende nada de ello.</li>
+        <li><strong>Al cambiar un aparato viejo</strong>, el nuevo ya cumple los límites de 2025: es un ahorro que llega solo.</li>
+      </ol>
+      <p>Para comparar el standby con el resto de tu consumo, mira <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>, y para calcular un aparato concreto, la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
