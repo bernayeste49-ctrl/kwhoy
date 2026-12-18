@@ -16,7 +16,7 @@ const faqs = [["¿Cuánto gasta un deshumidificador al mes?", "Uno de compresor 
 ---
 <Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
   <h1>Cuánto gasta un deshumidificador</h1>
-  <GuideMeta updated={pa.hasta} sources={[["Selectra: cuánto gasta un deshumidificador al mes", "https://selectra.es/energia/noticias/deshumidificador-2026-consumo-mes-luz-humedad"], ["Repsol: cuánto consume un deshumidificador", "https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-deshumidificador/"], ["Red Eléctrica: precios PVPC", "https://www.ree.es/es/apidatos"]]}>
+  <GuideMeta updated={pa.hasta} sources={[["Selectra: cuánto gasta un deshumidificador al mes", "https://selectra.es/energia/noticias/deshumidificador-2026-consumo-mes-luz-humedad"], ["Repsol: cuánto consume un deshumidificador", "https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-consume-deshumidificador/"], ["OCU: mejores deshumidificadores", "https://www.ocu.org/vivienda-y-energia/equipamiento-hogar/informe/mejores-deshumidificadores"], ["OCU: cómo elegir un deshumidificador", "https://www.ocu.org/vivienda-y-energia/equipamiento-hogar/informe/deshumidificadores-elegir"], ["Red Eléctrica: precios PVPC", "https://www.ree.es/es/apidatos"]]}>
     <p class="lead">Un deshumidificador doméstico consume <strong>entre 200 y 700 W</strong> según su tipo. Uno de compresor, el más habitual, gasta poco más de 0,2 kWh por hora; uno desecante, más del doble.</p>
 
     <CosteTabla caption="Coste de un deshumidificador a plena potencia" unidad="Por hora" rows={[
@@ -60,6 +60,19 @@ const faqs = [["¿Cuánto gasta un deshumidificador al mes?", "Uno de compresor 
         <li><strong>25 litros/día o más:</strong> sótanos, casas de planta baja muy húmedas o para secar ropa a menudo.</li>
       </ul>
       <p>Uno demasiado pequeño funcionará sin parar y gastará más que uno algo mayor que llega antes a la humedad que le marcas.</p>
+
+      <h2>Litros anunciados y litros reales</h2>
+      <p>La cifra de la caja es engañosa para una casa española en invierno. En su último análisis de 23 modelos, la OCU los probó a 18 °C y 80 % de humedad, unas condiciones mucho más parecidas a las de un piso que las del laboratorio del fabricante. Los mejores modelos grandes, que se anuncian como de 16 a 20 litros al día, sacaron unos 12 litros. Los mejores de 10-12 litros se quedaron en 9, y el peor de todos extrajo solo 5 litros en 24 horas.</p>
+      <p>Esto cambia la cuenta del gasto. Un aparato de compresor de unos 300 W que funcione las 24 horas consume 7,2 kWh al día. Si en tu casa saca 12 litros, cada litro de agua te cuesta unos 0,6 kWh; si solo saca 6, el doble. Un modelo que extrae poco tiene que estar encendido más horas para dejar la habitación igual de seca, así que el precio de compra barato puede salir caro en la factura. Antes de comprar, busca ensayos a temperatura baja, no solo la capacidad nominal.</p>
+
+      <h2>Errores habituales que hacen gastar más</h2>
+      <ul>
+        <li><strong>Confiar a ciegas en el higrostato.</strong> La OCU encontró varios modelos con higrostatos poco precisos. Si el aparato no para nunca, comprueba la humedad con un higrómetro independiente: puede que la habitación ya esté en el 50 % y el sensor no se entere.</li>
+        <li><strong>Olvidarse del depósito.</strong> Con mucha humedad, un depósito se llena en unas 8 a 12 horas y el aparato se detiene. Si lo dejas por la noche o fuera de casa, usa el tubo de drenaje continuo; algunos modelos no lo traen, así que mira su longitud antes de comprar.</li>
+        <li><strong>Arrinconarlo.</strong> Algunos fabricantes piden al menos 50 cm libres alrededor. Pegado a un mueble o a una cortina, mueve menos aire y tarda más.</li>
+        <li><strong>Usar uno de compresor en un cuarto helado.</strong> Sin control de descongelación, pasa buena parte del tiempo deshelando el serpentín y apenas saca agua. En esos casos rinde más uno desecante.</li>
+        <li><strong>Aprovechar el agua para beber o cocinar.</strong> La OCU recuerda que el agua que recoge el depósito no es potable: tírala o úsala solo para fregar.</li>
+      </ul>
 
       <h2>Un ejemplo de invierno en un piso húmedo</h2>
       <p>Un deshumidificador de compresor de 20 litros, de unos 300 W, en un piso cerca de la costa con el higrostato al 55 %, puede funcionar unas 6 horas al día en los meses húmedos. Son 1,8 kWh al día y unos 54 kWh al mes. Si lo programas para que funcione sobre todo de noche, cuando el kWh es más barato, el coste baja de forma notable, como muestra el gráfico.</p>

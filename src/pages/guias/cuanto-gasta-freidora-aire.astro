@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const path = '/guias/cuanto-gasta-freidora-aire/';
+const title = 'Cuánto gasta una freidora de aire por uso y al mes (y frente al horno)';
+const description = 'Cuántos kWh gasta una freidora de aire con patatas, pollo o un bizcocho según las pruebas de la OCU, cuánto cuesta con el precio actual de la luz y cuándo sale mejor que el horno.';
+const faqs = [
+  ['¿Cuánto gasta una freidora de aire?', 'En las pruebas de la OCU, una ración de patatas congeladas gastó 0,29 kWh y un pollo entero de 1,3 kg, 0,54 kWh, contando el precalentado. Es menos de la mitad que el mismo plato en un horno eléctrico. La tabla de esta página lo pasa a euros con el precio actual de la luz.'],
+  ['¿Gasta lo que pone en su potencia?', 'No. La potencia (800 a 2.000 W según el modelo) es el máximo. El termostato apaga y enciende la resistencia, así que el consumo real queda bastante por debajo de multiplicar la potencia por el tiempo.'],
+  ['¿Sale más barata que el horno?', 'Para una o dos raciones, sí: gasta entre dos y tres veces menos. Si tienes que cocinar en varias tandas para toda la familia, la ventaja se reduce mucho y el horno puede compensar.'],
+  ['¿A qué temperatura hago las patatas?', 'La OCU recomienda no pasar de 195 °C con patatas y otros alimentos ricos en almidón, para reducir la acrilamida. Busca un dorado claro, no tostado.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una freidora de aire</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: freidora de aire, horno o vitro, ¿qué gasta menos?', 'https://www.ocu.org/electrodomesticos/freidoras/consejos/freidora-aire-horno-vitro'],
+    ['OCU: análisis de freidoras de aire (noviembre de 2026)', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2026/airfryers201126'],
+    ['OCU: cómo elegir una freidora de aire (2024)', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2024/freidorasaire050924'],
+    ['Endesa: consumo de una freidora de aire', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/consumo-freidora-de-aire'],
+    ['Selectra: freidora de aire u horno con patatas', 'https://selectra.es/energia/noticias/freidora-aire-2026-horno-consumo-patatas'],
+    ['Comunidad de Madrid: cómo reducir la acrilamida', 'https://www.comunidad.madrid/node/73488'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Una freidora de aire gasta <strong>entre 0,2 y 0,55 kWh por plato</strong> en las pruebas de la OCU, precalentado incluido. Es menos de la mitad que lo que gasta un horno eléctrico con la misma comida, siempre que quepa en una sola tanda.</p>
+
+    <CosteTabla caption="Coste de cocinar cada plato (mediciones de la OCU)" unidad="Por uso" rows={[
+      { n: 'Freidora: patatas congeladas, 320 g (23 min)', kwh: 0.287, mes: 8 },
+      { n: 'Freidora: bizcocho de tres huevos (33 min)', kwh: 0.223 },
+      { n: 'Freidora: patata asada de 200 g (48 min)', kwh: 0.39 },
+      { n: 'Freidora: pollo entero de 1,3 kg (53 min)', kwh: 0.54, mes: 4 },
+      { n: 'Horno: las mismas patatas (33 min)', kwh: 0.863, mes: 8 },
+      { n: 'Horno: el mismo pollo (76 min)', kwh: 1.157, mes: 4 },
+    ]} />
+    <p class="muted">Al mes: patatas dos veces por semana y pollo una vez por semana. Los kWh son los que midió la OCU con un modelo concreto; el tuyo puede gastar algo más o algo menos según su tamaño y potencia.</p>
+
+    <PerfilHorario horas={1} aparato="la freidora de aire" />
+
+    <section class="prose">
+      <h2>Cómo funciona y por qué gasta menos que el horno</h2>
+      <p>Una freidora de aire no fríe: es un horno de convección pequeño. Tiene una resistencia en la parte de arriba y un ventilador potente que mueve el aire caliente alrededor de la cesta. La propia OCU la describe así en su último análisis. La comida se dora porque el aire caliente la envuelve muy deprisa, no porque haya aceite.</p>
+      <p>El ahorro viene del tamaño. Un horno doméstico tiene que calentar 60 o 70 litros de aire, las paredes y las bandejas antes de empezar a cocinar. Una freidora mediana tiene una cubeta de 4 a 6 litros. Por eso se calienta en dos o tres minutos y pierde menos calor mientras cocina. En las pruebas de la OCU, la freidora tardó menos que el horno en todos los platos: el pollo estuvo listo en 53 minutos frente a 76, y las patatas en 23 frente a 33.</p>
+
+      <h2>La potencia no es lo que gasta</h2>
+      <p>En la placa de características verás potencias de 800 a 2.000 W. Es el máximo que puede pedir la resistencia, no lo que consume todo el rato. Cuando la cubeta llega a la temperatura que has marcado, el termostato corta la resistencia y solo sigue girando el ventilador; cuando baja, vuelve a encenderla.</p>
+      <p>Los números de la OCU lo dejan claro: las patatas congeladas gastaron 0,287 kWh en 23 minutos, que equivale a una potencia media de unos 750 W. Los modelos de 1.500 y 1.700 W que cita Selectra, si estuvieran a tope esos 23 minutos, gastarían entre 0,58 y 0,65 kWh. Por eso los cálculos que multiplican potencia por tiempo dan siempre el peor caso. Si quieres saber lo que gasta la tuya de verdad, un enchufe medidor de los que venden en ferreterías te da los kWh de cada uso.</p>
+
+      <h2>Tamaños y tipos de freidora</h2>
+      <p>La potencia suele ir ligada a la capacidad, y por eso la OCU no la considera un dato decisivo al comparar modelos. Lo que sí importa es acertar con el tamaño:</p>
+      <ul>
+        <li><strong>Pequeñas (1,5 litros, unos 1.000 W).</strong> Caben unos 370-400 g de patatas congeladas: dos o tres raciones. Son las que menos gastan por uso, pero si en casa sois cuatro te obligan a hacer dos tandas.</li>
+        <li><strong>Medianas (4 a 5,5 litros, 1.300-1.700 W).</strong> Admiten de 1 a 1,1 kg de patatas, suficiente para cuatro o cinco personas. Son las más vendidas.</li>
+        <li><strong>Grandes o de doble cubeta (6,5 litros o más).</strong> Hasta 1,6 kg de patatas o dos platos a la vez. Gastan más por uso, pero evitan encender el horno para una comida familiar.</li>
+      </ul>
+      <p>La OCU calcula unos 400 g de patatas congeladas por persona y avisa de que la capacidad anunciada en litros suele ser mayor que la útil. Fíjate en la marca de llenado máximo de la cubeta.</p>
+
+      <h2>Un ejemplo realista: una semana en una casa de dos</h2>
+      <p>Supón que en casa usáis la freidora cinco veces por semana: patatas, verduras, algún filete, pescado empanado y un pollo el fin de semana. Con la media de los cuatro platos que midió la OCU (0,36 kWh por uso), son unos 7,8 kWh al mes. Si esas mismas cinco comidas se hicieran en el horno, la media de la OCU sube a 0,95 kWh por uso, unos 20,6 kWh al mes.</p>
+      <p>La diferencia ronda los 13 kWh al mes, unos 150 kWh al año. Multiplica esa cifra por el precio medio de la tabla de arriba y tendrás el ahorro anual con los precios actuales. No es una cantidad enorme, porque cocinar es una parte pequeña del consumo de una casa (en la guía de <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes</a> ves en qué se va la luz), pero es un ahorro que se consigue sin cambiar lo que comes.</p>
+
+      <h2>Cuándo no compensa la freidora</h2>
+      <p>La propia OCU matiza que el ahorro baja mucho cuando hay que cocinar mucha cantidad. Si para cuatro personas necesitas tres tandas de patatas, la freidora suma casi lo mismo que el horno y además tardas el triple. Para una bandeja grande de verduras asadas, una lasaña o un bizcocho grande, el horno da mejor resultado y no gasta mucho más por ración.</p>
+      <p>Tampoco es lo más barato para todo. En las pruebas de la OCU, la patata asada salió más barata en el microondas (0,149 kWh en 8 minutos) que en la freidora (0,39 kWh), y el pollo, en la olla a presión. Para recalentar, el microondas sigue ganando: el IDAE calcula que ahorra entre un 60 y un 70 % frente al horno. En la guía del <a href="/guias/cuanto-gasta-horno-electrico/">horno eléctrico</a> tienes la comparación con el horno en detalle.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Pasarse de temperatura con las patatas.</strong> La OCU recomienda no superar los 195 °C con patatas, pan y cereales, porque por encima se forma más acrilamida. La regla de la Comunidad de Madrid es "dorado, pero no pasado": no cortes las patatas en láminas muy finas y no las guardes en la nevera antes de cocinarlas, porque el frío hace que luego se forme más acrilamida al cocinarlas.</li>
+        <li><strong>Llenar la cesta hasta arriba.</strong> El aire no circula, la comida queda blanda por dentro y acabas alargando el tiempo. Es mejor una capa con algo de hueco y sacudir la cesta a mitad.</li>
+        <li><strong>Precalentar siempre.</strong> Con muchos platos no hace falta, o basta con dos o tres minutos. Selectra calcula que un precalentado de tres minutos y medio a 200 °C gasta unos 0,09 kWh.</li>
+        <li><strong>No limpiar la cubeta ni la resistencia.</strong> La grasa acumulada humea, huele y, a la larga, es un riesgo. Deja que se enfríe y límpiala tras cada uso.</li>
+        <li><strong>Pegarla a la pared o meterla bajo un armario.</strong> Expulsa aire muy caliente por detrás. Déjale espacio y ponla sobre una superficie estable y resistente al calor.</li>
+        <li><strong>Usar alargadores o regletas cargadas.</strong> Con 1.500 W o más, conéctala directamente a un enchufe de la pared.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Haz varias raciones de una vez</strong> y aprovecha que la cubeta ya está caliente para la segunda tanda, en lugar de encenderla dos veces al día.</li>
+        <li><strong>Corta en trozos pequeños y regulares.</strong> Se hacen antes y de forma más uniforme.</li>
+        <li><strong>No abras la cesta cada minuto.</strong> Una o dos veces para remover es suficiente.</li>
+        <li><strong>Úsala en lugar del horno para una o dos personas</strong>, y en lugar de la sartén con mucho aceite si buscas un resultado parecido.</li>
+        <li><strong>Cocina fuera de las horas punta cuando puedas.</strong> La comida y la cena suelen caer en periodo llano o punta. En fin de semana todas las horas son valle, y entre semana el gráfico de arriba te dice qué hora sale más barata. Puedes consultar el <a href="/">precio de la luz de hoy</a> o el de <a href="/precio-luz-manana/">mañana</a> para planificar.</li>
+      </ol>
+      <p>Para calcular lo que te cuesta un uso concreto con la potencia de tu modelo y la hora exacta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
