@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const path = '/guias/cuanto-gasta-microondas/';
+const title = 'Cuánto gasta un microondas por uso y al mes (y lo que gasta el reloj)';
+const description = 'Cuántos kWh gasta un microondas al calentar un plato, descongelar o hacer una pizza, cuánto cuesta con el precio actual de la luz, lo que consume en espera y cuándo sale mejor que el horno.';
+
+// Ejemplo de un hogar de dos personas, en kWh al mes (cifras de la OCU por uso)
+const ejPlatos = 2 * 0.125 * 30;      // dos platos recalentados al día
+const ejLeche = 2 * 0.021 * 30;       // dos tazas de leche al día
+const ejDescongelar = 8 * 0.06;       // dos veces por semana
+const ejPizza = 4 * 0.3;              // una pizza a la semana
+const ejEspera = 0.8 * 24 * 30 / 1000; // reloj a 0,8 W todo el mes
+const ejTotal = ejPlatos + ejLeche + ejDescongelar + ejPizza + ejEspera;
+
+const faqs = [
+  ['¿Cuánto gasta un microondas en calentar un plato?', 'Según las mediciones de la OCU, calentar 450 gramos de comida durante 5 minutos gasta unos 0,125 kWh. Una taza de leche de un minuto, unos 0,02 kWh. La tabla de esta página lo convierte en euros con el precio de la luz actual.'],
+  ['¿Gasta mucho el microondas enchufado?', 'Poco. Un microondas con reloj vendido desde mayo de 2025 no puede pasar de 0,8 W en espera, unos 7 kWh al año. Los de entre 2013 y 2025 podían llegar a 1 W, unos 8,8 kWh al año.'],
+  ['¿Qué gasta más, el microondas o el horno?', 'Para recalentar y para raciones pequeñas, el horno gasta bastante más: tiene que calentar 60 o 70 litros de aire antes de empezar. Endesa estima que el microondas gasta entre un 60 y un 70 % menos que el horno en esos usos.'],
+  ['¿Cuántos vatios consume un microondas de 800 W?', 'Más de 800. Los vatios del frontal son la potencia que llega a la comida; la que toma de la red suele estar entre 1.200 y 1.500 W, y por encima de 2.000 W si usas el grill.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un microondas</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: cuánto consume un microondas', 'https://www.ocu.org/electrodomesticos/microondas/noticias/consumo-microondas'],
+    ['OCU: potencia y volumen del microondas', 'https://www.ocu.org/electrodomesticos/microondas/consejos/potencia-y-volumen-microondas'],
+    ['OCU: el microondas también entraña riesgos', 'https://www.ocu.org/electrodomesticos/microondas/noticias/seguridad-microondas'],
+    ['Comisión Europea: límites de consumo en espera (Reglamento 2023/826)', 'https://energy-efficient-products.ec.europa.eu/product-list/standby-networked-standby-and-mode_en'],
+    ['Endesa: cocinar gastando menos con horno, vitro, microondas y airfryer', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cocinar-gastando-menos-horno-vitro-microondas-airfryer'],
+    ['Selectra (tarifaluzhora): consumo del reloj del microondas', 'https://tarifaluzhora.es/noticias/microondas-2026-reloj-standby-consumo-leche'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Un microondas toma de la red <strong>entre 1.200 y 1.500 W</strong>, más que muchos radiadores, pero funciona minutos. Calentar un plato gasta alrededor de <strong>0,125 kWh</strong> y una taza de leche, unos 0,02 kWh. Al mes, en una casa normal, suele quedar por debajo de lo que gasta el frigorífico en una semana.</p>
+
+    <CosteTabla caption="Coste de cada uso del microondas (mediciones de la OCU)" unidad="Por uso" rows={[
+      { n: 'Calentar un biberón (30 segundos)', kwh: 0.012, mes: 30 },
+      { n: 'Calentar una taza de leche (1 minuto)', kwh: 0.021, mes: 30 },
+      { n: 'Descongelar 0,5 kg de carne picada (10 min)', kwh: 0.06, mes: 8 },
+      { n: 'Calentar un plato de 450 g (5 min)', kwh: 0.125, mes: 30 },
+      { n: 'Pizza congelada (15 min)', kwh: 0.3, mes: 4 },
+      { n: 'Lasaña congelada de 600 g (25 min)', kwh: 0.65, mes: 4 },
+      { n: 'Pollo de 1,2 kg con grill (45 min)', kwh: 0.9, mes: 4 },
+      { n: 'Reloj en espera, un día entero (0,8 W)', kwh: 0.0192, mes: 30 },
+    ]} />
+    <p class="muted">Al mes: el biberón, la leche y el plato una vez al día; descongelar dos veces por semana; pizza, lasaña y pollo una vez por semana. La taza de leche es el cálculo de Selectra con un microondas de 800 W que consume 1.250 W; el resto, mediciones de la OCU.</p>
+
+    <PerfilHorario horas={1} aparato="el microondas" />
+
+    <section class="prose">
+      <h2>Por qué gasta poco aunque tenga tanta potencia</h2>
+      <p>El microondas no calienta el aire ni las paredes de la caja: un tubo llamado magnetrón emite ondas que hacen vibrar las moléculas de agua del alimento, y es esa vibración la que genera el calor dentro de la comida. Por eso las recetas para microondas indican vatios y minutos, no grados. Casi toda la energía que llega al interior acaba en el plato, mientras que un horno tiene que calentar antes 60 o 70 litros de aire y de metal.</p>
+      <p>Lo que confunde es la cifra del frontal. Un microondas "de 800 W" entrega 800 W a la comida, pero toma de la red bastante más: según la OCU, el rendimiento es de algo más de 0,5, y muchos modelos consumen entre 1.200 y 1.500 W. Esa es la cifra que cuenta para la factura y la que aparece en la placa de características de la parte trasera. Si quieres hacer tus cuentas, usa esa y no la del panel.</p>
+      <p>La potencia alta dura poco. Un plato de 5 minutos a 1.500 W son 0,125 kWh, lo mismo que una bombilla LED de 10 W encendida doce horas y media.</p>
+
+      <h2>Tipos de microondas y cuánto cambia el consumo</h2>
+      <ul>
+        <li><strong>Solo microondas.</strong> El más sencillo. Calienta, descongela y poco más. Es el que menos gasta por uso porque no tiene resistencias.</li>
+        <li><strong>Con grill.</strong> Añade una resistencia en el techo para gratinar y dorar. Con el grill encendido el consumo puede pasar de 2.000 W, como un horno pequeño. El pollo de la tabla, que combina microondas y grill durante 45 minutos, gasta 0,9 kWh.</li>
+        <li><strong>Con convección.</strong> Lleva una resistencia y un ventilador para hornear. Funciona, pero la OCU considera que para hornear o gratinar siempre será mejor un buen horno multifunción; el microondas combinado tiene sentido si no hay horno o para raciones pequeñas.</li>
+        <li><strong>Integrable o de libre instalación.</strong> No cambia el consumo, solo dónde va. Lo que sí importa es la capacidad: la OCU advierte de que el volumen útil real es la mitad del anunciado, de modo que en uno de 20 litros cabe como mucho un recipiente de unos 10 litros.</li>
+      </ul>
+      <p>Los microondas no tienen etiqueta energética oficial, así que no hay una clase A o B que comparar. El dato útil al comprar es la potencia absorbida de la ficha técnica y, en los modelos con reloj, el consumo en espera.</p>
+
+      <h2>Un ejemplo realista: un mes en una casa de dos personas</h2>
+      <p>Pongamos que se recalientan dos platos al día, se calientan dos tazas de leche en el desayuno, se descongela carne dos veces por semana y se hace una pizza congelada los viernes. Con las cifras de la OCU:</p>
+      <ul>
+        <li>Platos: 60 al mes × 0,125 kWh = {kwh(ejPlatos)} kWh.</li>
+        <li>Leche: 60 tazas × 0,021 kWh = {kwh(ejLeche)} kWh.</li>
+        <li>Descongelar: 8 veces × 0,06 kWh = {kwh(ejDescongelar)} kWh.</li>
+        <li>Pizza: 4 × 0,3 kWh = {kwh(ejPizza)} kWh.</li>
+        <li>Reloj en espera a 0,8 W: {kwh(ejEspera)} kWh.</li>
+      </ul>
+      <p>En total, unos <strong>{kwh(ejTotal)} kWh al mes</strong>, que con el precio medio de la luz del último mes son unos {eur(ejTotal)}. Casi todo sale de los platos recalentados, no de los usos largos. Si esos mismos platos se recalentaran en el horno, el gasto se multiplicaría: en la estimación de Endesa, recalentar en un horno de 1.500 W lleva 10 minutos y 0,25 kWh, frente a unos 0,05 kWh en el microondas.</p>
+
+      <h2>El reloj encendido: lo que de verdad gasta en espera</h2>
+      <p>El microondas pasa más del 99 % del día parado con la hora en la pantalla. La normativa europea limita ese consumo: desde 2013, un aparato con pantalla en espera no podía pasar de 1 W, y desde el 9 de mayo de 2025 el límite es de 0,8 W (0,5 W si no muestra nada). En 2027 el apagado total bajará a 0,3 W. Un vatio durante un año son 8,76 kWh, así que un microondas reciente gasta como máximo unos 7 kWh al año solo por tener el reloj, más o menos lo mismo que calentar una taza de leche cada mañana.</p>
+      <p>Es poco, pero no es nada. Si el tuyo es anterior a 2013 o tienes otro reloj en el horno, puedes enchufarlo a una regleta con interruptor y apagarla cuando no cocines. Tendrás que poner la hora de nuevo, o simplemente dejarla sin poner. Lo tienes con el resto de aparatos en la guía de <a href="/guias/cuanto-gastan-aparatos-standby/">cuánto gastan los aparatos en standby</a>.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Calentar agua para infusiones.</strong> Funciona, pero la OCU recuerda que para hervir agua el hervidor eléctrico es la forma más rápida y eficiente.</li>
+        <li><strong>Sacar el vaso nada más pitar.</strong> El agua o la leche pueden pasar de 100 °C sin borbotear y hervir de golpe al moverlas. Deja reposar unos segundos antes de abrir y saca el recipiente con cuidado.</li>
+        <li><strong>Calentar recipientes cerrados o bebidas con gas.</strong> La presión sube dentro y pueden reventar al abrir la puerta.</li>
+        <li><strong>Meter metal o plásticos no aptos.</strong> Los recipientes metálicos pueden provocar chispas. Algunos plásticos no aptos pueden pasar sustancias a la comida al calentarse: usa vidrio o envases marcados para microondas.</li>
+        <li><strong>No remover el biberón.</strong> El microondas deja zonas frías y otras muy calientes. Agítalo bien y prueba la temperatura antes de dárselo al bebé.</li>
+        <li><strong>Usar el grill para todo.</strong> Con el grill el consumo puede pasar de 2.000 W. Para calentar un plato no hace falta: déjalo para gratinar al final unos minutos.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Tapa el plato.</strong> Una tapa apta para microondas retiene el vapor, calienta más parejo y evita tener que dar otra vuelta de un minuto.</li>
+        <li><strong>Reparte la comida en una capa fina</strong> y deja el centro del plato algo más vacío: el centro es lo que más tarda en calentarse.</li>
+        <li><strong>Descongela en la nevera cuando puedas.</strong> Pasar la carne del congelador al frigorífico la noche antes no gasta nada; el microondas queda para cuando se te ha olvidado.</li>
+        <li><strong>Para raciones pequeñas, microondas antes que horno.</strong> Una patata asada en 8 minutos de microondas gastó 0,149 kWh en las pruebas de la OCU, menos de la mitad que en una freidora de aire. La comparación completa está en <a href="/guias/cuanto-gasta-freidora-aire/">cuánto gasta una freidora de aire</a> y en <a href="/guias/cuanto-gasta-horno-electrico/">cuánto gasta un horno eléctrico</a>.</li>
+        <li><strong>No te obsesiones con la hora.</strong> El microondas se usa cuando se come, y unos minutos en punta o en valle cambian céntimos al mes. Donde sí compensa mirar el gráfico es en los usos largos, como un pollo con grill o una lasaña: si puedes cocinarlos a mediodía del fin de semana o por la noche, caen en una franja más barata.</li>
+      </ol>
+      <p>Para calcular el coste de tu modelo a una hora concreta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a> con la potencia de su placa trasera.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

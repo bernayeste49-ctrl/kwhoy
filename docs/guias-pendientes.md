@@ -18,7 +18,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gasta un ordenador, una consola y el router (cuanto-gasta-ordenador-consola-router)
 - [x] Cuánto gastan los aparatos en standby (modo espera) (cuanto-gastan-aparatos-standby)
 - [x] Cuánto gasta una freidora de aire (cuanto-gasta-freidora-aire)
-- [ ] Cuánto gasta un microondas
+- [x] Cuánto gasta un microondas (cuanto-gasta-microondas)
 - [ ] Cuánto gasta un hervidor de agua
 - [ ] Cuánto gasta una cafetera
 - [ ] Cuánto gasta un congelador
