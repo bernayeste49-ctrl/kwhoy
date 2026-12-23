@@ -1,0 +1,117 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const kwh3 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 3 });
+const path = '/guias/cuanto-gasta-hervidor-agua/';
+const title = 'Cuánto gasta un hervidor de agua por uso y al mes (y frente al microondas y la vitro)';
+const description = 'Cuántos kWh gasta un hervidor eléctrico en calentar una taza o un litro de agua, cuánto cuesta con el precio actual de la luz, si gasta menos que el microondas o la placa y cómo evitar calentar agua de más.';
+
+// Física del agua: 4,186 kJ por kg y grado. Del grifo (15 °C) a 100 °C.
+const teorico = (litros: number) => litros * 4.186 * 85 / 3600; // kWh mínimos
+const rend = 0.85; // rendimiento medio de un hervidor (80-90 %)
+const hervidor = (litros: number) => teorico(litros) / rend;
+const microondas = (litros: number) => teorico(litros) / 0.63; // mejor caso, 63 %
+
+// Ejemplo: dos personas, cuatro tazas de té o infusión al día
+const tazasMes = 4 * 30;
+const ejLleno = tazasMes * hervidor(1);      // llenando el hervidor hasta 1 litro cada vez
+const ejJusto = tazasMes * hervidor(0.25);   // calentando solo la taza
+const ejAhorro = ejLleno - ejJusto;
+const ahorro80 = 1 - 65 / 85;                // calentar a 80 °C en vez de a 100 °C
+
+const faqs = [
+  ['¿Cuánto gasta un hervidor de agua en calentar un litro?', 'Subir un litro de agua del grifo hasta el hervor necesita, como mínimo físico, unos 0,1 kWh. Un hervidor aprovecha entre el 80 y el 90 % de lo que consume, así que gasta alrededor de 0,12 kWh por litro. Son unos pocos céntimos: la tabla de esta página lo calcula con el precio de la luz actual.'],
+  ['¿Gasta más el hervidor o el microondas?', 'El microondas. En el mejor caso aprovecha alrededor del 63 % de la electricidad para calentar el agua, frente al 80-90 % del hervidor, y tarda más: un litro necesita unos 7 minutos en un microondas de 800 W y menos de 3 en un hervidor de 2.200 W.'],
+  ['¿Gasta mucho un hervidor de 2.000 W?', 'Mucha potencia no significa mucho consumo. La energía para hervir un litro es la misma con un hervidor de 1.500 W que con uno de 2.400 W; el potente solo tarda menos. Lo que sube la factura es calentar más agua de la que vas a usar.'],
+  ['¿Consume el hervidor enchufado sin usar?', 'Los modelos sencillos, muy poco o nada. Los que tienen pantalla, control de temperatura o función de mantener caliente pueden consumir algo en espera con la jarra sobre la base. La OCU aconseja no dejarlo enchufado sin usar.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un hervidor de agua</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: cómo elegir un hervidor eléctrico', 'https://www.ocu.org/electrodomesticos/pequenos-electrodomesticos/informe/elegir-hervidor-electrico'],
+    ['OCU: ojo con cuatro hervidores de agua inseguros', 'https://www.ocu.org/alimentacion/cafe/noticias/4-hervidores-agua-inseguros'],
+    ['Selectra: hervir agua con hervidor, microondas o placa', 'https://selectra.es/energia/noticias/hervidor-2026-microondas-placa-hervir-agua'],
+    ['Selectra (tarifaluzhora): cuánto cuesta calentar el agua de una infusión', 'https://tarifaluzhora.es/noticias/hervidor-2026-microondas-vitro-agua-infusion'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Un hervidor eléctrico tiene entre <strong>1.000 y 2.400 W</strong>, pero solo funciona dos o tres minutos. Calentar una taza gasta unos <strong>0,03 kWh</strong> y un litro, unos <strong>0,12 kWh</strong>. Es la forma más eficiente de calentar agua en casa, y casi todo lo que se puede ahorrar con él está en no llenarlo de más.</p>
+
+    <CosteTabla caption="Coste de calentar agua del grifo hasta el hervor" unidad="Por uso" rows={[
+      { n: 'Hervidor: una taza (250 ml)', kwh: Number(hervidor(0.25).toFixed(3)), mes: 60 },
+      { n: 'Hervidor: medio litro', kwh: Number(hervidor(0.5).toFixed(3)), mes: 30 },
+      { n: 'Hervidor: 1 litro', kwh: Number(hervidor(1).toFixed(3)), mes: 30 },
+      { n: 'Hervidor lleno (1,7 litros)', kwh: Number(hervidor(1.7).toFixed(3)), mes: 30 },
+      { n: 'Microondas: una taza (250 ml)', kwh: Number(microondas(0.25).toFixed(3)), mes: 60 },
+      { n: 'Microondas: 1 litro', kwh: Number(microondas(1).toFixed(3)), mes: 30 },
+    ]} />
+    <p class="muted">Agua de 15 °C a 100 °C. El hervidor se calcula con un rendimiento del 85 %, el centro de la horquilla del 80-90 % que recoge Selectra; el microondas, con un 63 %, que es su mejor caso. Al mes: una o dos veces al día.</p>
+
+    <PerfilHorario horas={1} aparato="el hervidor" />
+
+    <section class="prose">
+      <h2>Por qué el hervidor gasta menos que otras formas de calentar agua</h2>
+      <p>Para subir un litro de agua de 15 °C a 100 °C hacen falta unos 356 kilojulios, es decir, {kwh3(teorico(1))} kWh. Es física: ningún aparato puede hacerlo con menos. Lo que cambia de uno a otro es cuánta electricidad se pierde por el camino.</p>
+      <p>En el hervidor la resistencia está debajo del agua, separada solo por una placa metálica, y la jarra está cerrada. Casi todo el calor va al agua y muy poco al aire. Por eso aprovecha entre el 80 y el 90 % de lo que consume, según la revisión científica que cita Selectra. Además, se apaga solo al llegar al hervor: no hay forma de dejarlo hirviendo diez minutos por despiste.</p>
+      <p>Una placa tiene que calentar el cazo y pierde calor por los lados. En las pruebas del instituto estadounidense EPRI, una placa de inducción portátil aprovechó un 76-77 % y una resistencia eléctrica clásica, un 83 % con un cazo que cubría el fuego entero pero solo un 42 % con uno de 15 cm. El microondas va peor: un modelo de 800 W que consume 1.270 W de la red entrega como mucho un 63 % al agua, y tarda unos 7 minutos en calentar un litro. Las mediciones antiguas de laboratorio daban rendimientos todavía más bajos con poca agua.</p>
+      <p>La potencia no cambia el consumo. Un hervidor de 2.400 W hierve un litro en unos 2 minutos y 20 segundos y uno de 2.200 W, en 2 minutos y medio, pero los dos gastan prácticamente la misma energía. Uno de 1.000 W tardará más del doble y gastará lo mismo, quizá algo más porque pierde calor durante más tiempo.</p>
+
+      <h2>Tipos de hervidor y qué cambia al elegir</h2>
+      <ul>
+        <li><strong>Inalámbrico con base.</strong> El más habitual: la jarra se apoya en una base enchufada con el contacto eléctrico. Si la jarra se queda sobre la base, el aparato puede consumir un mínimo aunque esté apagado.</li>
+        <li><strong>Con cable.</strong> La resistencia y la conexión van en la jarra, normalmente con un cable desmontable. Son menos comunes y más incómodos, pero no gastan más.</li>
+        <li><strong>Mini hervidor.</strong> De medio litro o una taza. Si en casa solo se calienta agua para una persona, evita la tentación de llenar una jarra grande.</li>
+        <li><strong>Con control de temperatura.</strong> Permite parar en 70, 80 o 90 °C para infusiones que no necesitan agua hirviendo. Calentar el agua del grifo hasta 80 °C en vez de hasta 100 °C ahorra alrededor de un {Math.round(ahorro80 * 100)} % de energía en cada uso.</li>
+        <li><strong>Con función de mantener caliente.</strong> Vuelve a encender la resistencia cada cierto tiempo para conservar la temperatura. Es cómodo, pero gasta mientras está activa: si no vas a servir otra taza enseguida, mejor apagarla.</li>
+      </ul>
+      <p>El material de la jarra (plástico, acero inoxidable, cristal o silicona) afecta a la limpieza y a la duración más que al consumo. La OCU sitúa el precio de un hervidor normal entre 10 y 50 euros; los hervidores no tienen etiqueta energética oficial, así que no hay una clase que comparar al comprar.</p>
+
+      <h2>Un ejemplo realista: cuatro tés al día</h2>
+      <p>Una pareja toma cuatro tés o infusiones al día, una taza de 250 ml cada vez. Hay dos formas de hacerlo:</p>
+      <ul>
+        <li><strong>Llenando el hervidor hasta un litro cada vez</strong>, por costumbre: {tazasMes} usos al mes × {kwh3(hervidor(1))} kWh = <strong>{kwh(ejLleno)} kWh al mes</strong>, unos {eur(ejLleno)}.</li>
+        <li><strong>Calentando solo el agua de la taza</strong>: {tazasMes} × {kwh3(hervidor(0.25))} kWh = <strong>{kwh(ejJusto)} kWh al mes</strong>, unos {eur(ejJusto)}.</li>
+      </ul>
+      <p>La diferencia es de {kwh(ejAhorro)} kWh al mes, unos {Math.round(ejAhorro * 12)} kWh al año, y se consigue sin comprar nada ni cambiar de costumbres más allá de mirar la escala de la jarra. No es un caso raro: según los estudios británicos que recoge Selectra, entre el 75 y el 80 % de los que toman té llenan el hervidor por encima de lo que necesitan. Los importes están calculados con el precio medio de la luz del último mes y se actualizan solos.</p>
+      <p>Si en vez de té es agua para cocer pasta, la cuenta cambia de escala: dos litros necesitan unos {kwh3(hervidor(2))} kWh en el hervidor, y lo que importa entonces es qué hace la placa después, como se explica más abajo.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Llenarlo entero para una taza.</strong> Es el error que más energía cuesta, como muestra el ejemplo. Usa la escala de la jarra o mide con la propia taza.</li>
+        <li><strong>Usarlo por debajo del mínimo o por encima del máximo.</strong> Con muy poca agua la resistencia puede quedar al aire; con demasiada, el agua salpica al hervir y puede llegar a la base eléctrica. La OCU recuerda que hay que respetar las dos marcas.</li>
+        <li><strong>Recalentar agua ya hervida una y otra vez.</strong> La OCU recomienda tirar el agua que sobra en lugar de volver a hervirla.</li>
+        <li><strong>Hervir leche.</strong> El hervidor no está pensado para eso: según la OCU, con leche no se apaga automáticamente y puede desbordarse.</li>
+        <li><strong>Mojar la base o meterlo en el lavavajillas.</strong> Se limpia con un paño húmedo, desenchufado y frío, sin sumergirlo. En un análisis de la OCU de 15 hervidores, cuatro se retiraron por fallos de seguridad eléctrica: en tres, si fallaba el fusible térmico no actuaba la segunda protección y la resistencia seguía calentando; en dos, el aislamiento fallaba en la prueba de humedad, que simula agua cayendo sobre la base.</li>
+        <li><strong>Ponerlo en marcha vacío.</strong> Si salta la protección contra funcionamiento en seco, hay que desenchufarlo y dejarlo enfriar antes de volver a usarlo.</li>
+        <li><strong>No quitar la cal.</strong> La cal forma una capa entre la resistencia y el agua. La OCU aconseja descalcificar cada mes si el agua es dura y cada tres meses si es blanda, y limpiar a menudo el filtro de la boquilla.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Calienta solo el agua que vas a usar.</strong> Es el único ahorro que se nota de verdad.</li>
+        <li><strong>Si tiene control de temperatura, no subas a 100 °C</strong> lo que no lo necesita.</li>
+        <li><strong>Usa el hervidor para empezar a cocer pasta o verduras</strong> si cocinas con vitrocerámica. El agua llega antes al hervor y la placa solo tiene que mantenerlo. Si pones la olla al fuego, tápala: la guía del IDAE estima que la tapa ahorra hasta un 25 % de energía. Lo que gasta la placa en cada caso está en <a href="/guias/cuanto-gasta-vitroceramica-induccion/">cuánto gasta una vitrocerámica o una placa de inducción</a>.</li>
+        <li><strong>No uses el microondas para hervir agua.</strong> Gasta más y tarda más; la comparación con platos de comida está en <a href="/guias/cuanto-gasta-microondas/">cuánto gasta un microondas</a>.</li>
+        <li><strong>Desenchúfalo o retira la jarra de la base</strong> si es de los que tienen pantalla o mantener caliente.</li>
+        <li><strong>No cambies tus horarios por el hervidor.</strong> Un uso dura dos o tres minutos y la diferencia entre la hora más cara y la más barata del gráfico es de céntimos al mes. Donde sí cuenta su potencia es en el limitador: un hervidor de 2.200 W a la vez que el horno y la lavadora puede hacer saltar una potencia contratada de 3,45 kW. Lo puedes comprobar con la <a href="/calculadora-potencia-contratada/">calculadora de potencia</a>.</li>
+      </ol>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

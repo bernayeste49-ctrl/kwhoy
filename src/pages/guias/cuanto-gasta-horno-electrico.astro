@@ -6,9 +6,18 @@ import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 0 });
+// Ejemplo de la OCU: tres usos por semana, dos en convencional y uno con ventilador (ciclo de etiqueta)
+const ejConv = 0.94, ejVent = 0.69;           // un horno típico de los diez más vendidos
+const ejAnual = 52 * (2 * ejConv + ejVent);
+const ejTodoVent = 52 * 3 * ejVent;
+const pirolisisAnual = [4 * 2.5, 6 * 4.8];    // de 4 a 6 limpiezas al año
 const path = '/guias/cuanto-gasta-horno-electrico/';
 const title = 'Cuánto gasta un horno eléctrico (y si sale mejor el microondas o la freidora de aire)';
 const description = 'Cuántos kWh gasta un horno eléctrico por uso, cuánto cuesta con el precio actual de la luz y cuándo compensa usar el microondas o la freidora de aire.';
@@ -24,6 +33,9 @@ const faqs = [
     ['OCU: la etiqueta energética de los hornos', 'https://www.ocu.org/electrodomesticos/campanas/noticias/los-hornos-cambian-de-etiqueta'],
     ['Endesa: cuánto consume un horno eléctrico', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cuanto-consume-horno-electrico'],
     ['Selectra: horno con o sin ventilador', 'https://selectra.es/energia/noticias/horno-2026-ventilador-conveccion-consumo-modo'],
+    ['OCU: horno clásico, cuánto te cuesta al año', 'https://www.ocu.org/electrodomesticos/hornos/noticias/hornos-consumo-anual'],
+    ['Consumo Responde: etiquetado energético de los hornos (Reglamento 65/2014)', 'https://www.consumoresponde.es/art%C3%ADculos/etiquetado_energetico_de_los_hornos_de_uso_domestico'],
+    ['Selectra (tarifaluzhora): consumo de la limpieza pirolítica', 'https://tarifaluzhora.es/noticias/limpieza-pirolitica-2026-horno-consumo-ciclo'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
     <p class="lead">Un horno eléctrico normal gasta <strong>entre 0,7 y 1 kWh por ciclo</strong> según su etiqueta energética, y alrededor de 1 kWh en una hora de horneado. Para raciones pequeñas, el microondas y la freidora de aire salen bastante más baratos.</p>
@@ -31,6 +43,7 @@ const faqs = [
     <CosteTabla caption="Coste de cocinar con cada aparato" unidad="Por uso" rows={[
       { n: 'Horno: 1 hora de horneado', kwh: 1.0, mes: 12 },
       { n: 'Horno: precalentar 15 minutos', kwh: 0.4 },
+      { n: 'Horno: limpieza pirolítica, nivel alto', kwh: 4.8 },
       { n: 'Freidora de aire: 20 minutos', kwh: 0.4, mes: 12 },
       { n: 'Microondas de 800 W: 5 minutos', kwh: 0.07, mes: 60 },
     ]} />
@@ -41,6 +54,12 @@ const faqs = [
     <section class="prose">
       <h2>Qué dice la etiqueta de tu horno</h2>
       <p>Los hornos eléctricos llevan etiqueta energética europea, con clases de A+++ a D. Lo útil no es la letra, sino las dos cifras de <strong>consumo en kWh por ciclo</strong>: una en modo convencional (calor arriba y abajo) y otra con circulación forzada (ventilador). Ese ciclo es una prueba normalizada que calienta una carga estándar, así que sirve para comparar modelos.</p>
+      <p>La etiqueta la regula el Reglamento Delegado (UE) 65/2014. Además de la clase y los kWh por ciclo, indica el volumen útil de la cavidad en litros. Si el horno tiene dos cavidades, cada una lleva su propia clase y su propio consumo. En una tienda online, la etiqueta y la ficha del producto tienen que aparecer junto al precio, aunque sea detrás de una flecha del color de la clase; en la ficha está además el índice de eficiencia energética (IEE), donde un número más bajo significa un horno más eficiente.</p>
+
+      <h2>Lo que gastan los hornos más vendidos</h2>
+      <p>La OCU sacó de la base de datos europea de etiquetas (EPREL) el consumo de los diez hornos más vendidos. En modo convencional gastan entre 0,81 y 1,03 kWh por ciclo; con ventilador, entre 0,68 y 0,71 kWh. La media es de unos 0,95 kWh sin ventilador y 0,7 kWh con él. Entre el más eficiente y el que menos lo es hay en torno a un 20 % de diferencia.</p>
+      <p>Con un uso de tres veces por semana, dos en convencional y una con ventilador, la OCU calcula entre 25 y 30 euros de luz al año con un precio de 0,20 €/kWh, poco más de 2 euros al mes. Y hace una cuenta que suele olvidarse: repartido en 12 años de vida, el precio del horno supone entre 19 y 38 euros al año, tanto o más que la luz que gasta. Pagar bastante más por un horno algo más eficiente difícilmente se recupera en la factura.</p>
+      <p>Con tu precio real: un horno típico de esa lista (0,94 kWh en convencional y 0,69 kWh con ventilador) usado así gasta unos <strong>{kwh(ejAnual)} kWh al año</strong>, que con la media del PVPC del último mes son unos {eur(ejAnual)}. Si las tres veces usaras el ventilador, bajaría a unos {kwh(ejTodoVent)} kWh, unos {eur(ejTodoVent)}. Ten en cuenta que el ciclo de la etiqueta es una prueba corta con una carga estándar: un asado de hora y media gasta más que un ciclo.</p>
 
       <h2>Cómo gastar menos</h2>
       <ul>
@@ -61,8 +80,18 @@ const faqs = [
       <ul>
         <li><strong>Aire caliente (ventilador):</strong> reparte mejor el calor y permite bajar 10-20 °C respecto a calor arriba y abajo. Es la opción más eficiente para casi todo.</li>
         <li><strong>Grill:</strong> usa la resistencia superior a tope; gasta mucho durante poco tiempo.</li>
-        <li><strong>Pirólisis (autolimpieza):</strong> calienta el horno por encima de 400 °C durante una o dos horas y puede gastar entre 2 y 5 kWh por limpieza. Úsala de vez en cuando y, si puedes, en horas valle o en fin de semana.</li>
+        <li><strong>Pirólisis (autolimpieza):</strong> calienta el horno a 480-500 °C para convertir la grasa en ceniza. Es la función que más gasta, con diferencia: lo tienes en la sección siguiente.</li>
       </ul>
+
+      <h2>La limpieza pirolítica, en números</h2>
+      <p>Según los manuales de Balay y Bosch que recoge Selectra, un ciclo de pirólisis gasta <strong>entre 2,5 y 4,8 kWh</strong> según el nivel elegido. En un Balay, el nivel bajo dura unos 75 minutos, el medio unos 90 y el alto unas dos horas. Bosch calcula unos 0,71 kWh por hora de horno para cocinar, así que una sola limpieza equivale a entre tres horas y media y casi siete horas de horneado.</p>
+      <p>Los fabricantes recomiendan hacerla cada dos o tres meses (Balay) o cada tres o cuatro (Siemens). Eso son de 4 a 6 limpiezas al año y entre {kwh(pirolisisAnual[0])} y {kwh(pirolisisAnual[1])} kWh, de {eur(pirolisisAnual[0])} a {eur(pirolisisAnual[1])} con el precio medio actual. No es una fortuna, pero sí tres consejos claros:</p>
+      <ul>
+        <li><strong>Usa el nivel más bajo que baste.</strong> Si limpias a menudo, la suciedad es poca y el nivel bajo gasta casi la mitad que el alto.</li>
+        <li><strong>Quita antes la suciedad suelta</strong> con un paño, para que el nivel bajo sea suficiente.</li>
+        <li><strong>Prográmala en valle.</strong> Dos horas seguidas a unos 2,4 kW de media son justo el tipo de consumo que compensa mover a la noche o al fin de semana. El gráfico de esta página marca la franja más barata.</li>
+      </ul>
+      <p>Algunos hornos tienen además una limpieza con vapor o agua: Balay indica que usa 0,4 litros de agua con jabón. No sustituye a la pirólisis cuando hay grasa quemada, pero sirve para el mantenimiento entre una y otra.</p>
 
       <h2>Un ejemplo de domingo</h2>
       <p>Un asado de una hora y media con 15 minutos de precalentado gasta alrededor de 1,8 kWh. Si lo haces un domingo, todo el día está en periodo valle y el kWh es más barato. El mismo asado un martes a las 20:00 cuesta bastante más, como muestran el gráfico y la tabla de esta página. Si tienes que hornear entre semana, a mediodía suele salir más barato que por la noche.</p>

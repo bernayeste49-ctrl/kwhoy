@@ -8,7 +8,7 @@ interface Props { rows: Row[]; caption?: string; unidad?: string }
 const { rows, caption, unidad = 'Por uso' } = Astro.props;
 const pa = periodAverages(30);
 const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
-const eur = (v: number) => v < 1
+const eur = (v: number) => v < 0.995
   ? `${(v * 100).toLocaleString('es-ES', { maximumFractionDigits: v < 0.1 ? 1 : 0 })} cént.`
   : `${v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 const c = (kwh: number, p: number) => eur(kwh * p * tax);

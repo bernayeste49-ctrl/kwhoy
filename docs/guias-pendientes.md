@@ -19,7 +19,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gastan los aparatos en standby (modo espera) (cuanto-gastan-aparatos-standby)
 - [x] Cuánto gasta una freidora de aire (cuanto-gasta-freidora-aire)
 - [x] Cuánto gasta un microondas (cuanto-gasta-microondas)
-- [ ] Cuánto gasta un hervidor de agua
+- [x] Cuánto gasta un hervidor de agua (cuanto-gasta-hervidor-agua)
 - [ ] Cuánto gasta una cafetera
 - [ ] Cuánto gasta un congelador
 - [ ] Cuánto gasta un robot aspirador
