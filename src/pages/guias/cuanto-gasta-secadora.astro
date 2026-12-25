@@ -6,9 +6,17 @@ import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const e = (kwh: number, p: number) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const n0 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 0 });
+// Ejemplo: familia de cuatro, 5 secados a la semana de octubre a marzo (26 semanas) y 1 a la semana el resto
+const ciclosAno = 5 * 26 + 1 * 26;
+const condAno = ciclosAno * 4.5;
+const bombaAno = ciclosAno * 1.5;
 const path = '/guias/cuanto-gasta-secadora/';
 const title = 'Cuánto gasta una secadora por ciclo: bomba de calor vs condensación';
 const description = 'Cuántos kWh gasta una secadora por ciclo según su tipo, cuánto cuesta cada secado y al mes con el precio actual de la luz, y cómo leer su etiqueta energética.';
@@ -24,6 +32,7 @@ const faqs = [
     ['OCU: nueva etiqueta energética de las secadoras', 'https://www.ocu.org/electrodomesticos/secadora/noticias/secadoras-nueva-etiqueta-energetica'],
     ['Endesa: cuánto consume una secadora', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cuanto-consume-secadora'],
     ['Selectra: secadora, deshumidificador o tendedero eléctrico', 'https://selectra.es/energia/noticias/secar-ropa-2026-secadora-tendedero-electrico'],
+    ['Reglamento (UE) 2023/2533 de ecodiseño de secadoras (DOUE)', 'https://www.boe.es/doue/2023/2533/L00001-00023.pdf'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
     <p class="lead">La diferencia está en el tipo de secadora: <strong>una de bomba de calor gasta unos 1,5 kWh por ciclo</strong>, mientras que una de condensación clásica ronda los 4,5 kWh. Y como cualquier aparato grande, sale mucho más barata en las horas valle.</p>
@@ -69,6 +78,26 @@ const faqs = [
         <li><strong>Secar "extra seco" sin necesidad.</strong> Para ropa que se va a planchar, el programa "listo para planchar" gasta menos y facilita el planchado.</li>
         <li><strong>Ponerla en un cuarto frío.</strong> Las de bomba de calor rinden peor en un garaje o terraza a pocos grados: tardan más y gastan más.</li>
       </ul>
+
+      <h2>Un ejemplo con números: una familia de cuatro</h2>
+      <p>Una familia de cuatro seca cinco coladas a la semana de octubre a marzo y una a la semana el resto del año, cuando tiende al sol. Son {ciclosAno} ciclos al año.</p>
+      <ul>
+        <li><strong>Con una secadora de condensación</strong> de unos 4,5 kWh por ciclo: {n0(condAno)} kWh al año. Si los secados caen en horas punta, son unos {e(condAno, pa.punta)}; programados en valle, unos {e(condAno, pa.valle)}.</li>
+        <li><strong>Con una de bomba de calor</strong> de unos 1,5 kWh por ciclo: {n0(bombaAno)} kWh al año, unos {e(bombaAno, pa.punta)} en punta y {e(bombaAno, pa.valle)} en valle.</li>
+      </ul>
+      <p>El peor caso, condensación en punta, cuesta varias veces más que el mejor, bomba de calor en valle, con la misma ropa y el mismo número de secados. Los dos cambios suman: el tipo de secadora reduce los kWh y el horario reduce el precio de cada kWh. Si no vas a cambiar de secadora pronto, el inicio diferido es la parte del ahorro que no cuesta nada. Las cifras usan los precios medios del PVPC de los últimos 30 días con impuestos y se actualizan cada día. El gráfico de arriba muestra las horas más baratas para programarla.</p>
+      <p>Este cálculo solo cuenta la energía. La parte fija de la factura no cambia, salvo que la secadora te obligue a tener más potencia contratada: su potencia se suma a la de lo que esté encendido a la vez, y si coincide con el horno o la lavadora puede saltar el limitador. La <a href="/calculadora-potencia-contratada/">calculadora de potencia</a> te dice cuánta necesitas.</p>
+
+      <h2>Lo que cambió en julio de 2025: ecodiseño y repuestos</h2>
+      <p>Junto con la etiqueta nueva, desde el 1 de julio de 2025 se aplica el Reglamento (UE) 2023/2533 de ecodiseño, que fija lo mínimo que tiene que cumplir cualquier secadora doméstica que se venda en la UE:</p>
+      <ul>
+        <li><strong>Un índice de eficiencia energética de 85 como máximo.</strong> En la práctica, según la OCU, ya no se pueden vender secadoras de clase F o G: la E es la más baja permitida. Las de evacuación, que ya eran minoría, van desapareciendo de las tiendas.</li>
+        <li><strong>Un programa "eco" obligatorio</strong>, identificado con ese nombre y seleccionado por defecto si la secadora elige programa sola. Es el programa con el que se mide el consumo de la etiqueta, así que el dato de kWh/100 ciclos solo se parece a tu gasto real si lo usas.</li>
+        <li><strong>Las de condensación tienen que recoger al menos el 80 % del agua</strong> de la ropa. El resto acaba como humedad en la habitación.</li>
+        <li><strong>Apagado automático:</strong> la secadora debe pasar sola a apagado o espera como mucho 15 minutos después de terminar el programa o la función antiarrugas.</li>
+        <li><strong>Repuestos durante diez años.</strong> Los fabricantes deben tener piezas como motores, tambores, rodamientos, sensores, termostatos o bombas de condensación para los servicios técnicos, y puertas, juntas, filtros de pelusa y depósitos de agua también para el usuario, hasta al menos diez años después de dejar de vender el modelo. Tienen que entregarlas en 15 días hábiles y publicar su precio orientativo.</li>
+      </ul>
+      <p>Para quien tiene una secadora vieja, esto no obliga a cambiarla. Pero sí da dos razones para elegir bien la siguiente: la etiqueta ya permite comparar el consumo real por ciclo entre modelos, y con repuestos garantizados una avería del motor o del sensor ya no debería ser motivo para tirar una secadora de pocos años.</p>
 
       <h2>Secadora, tendedero eléctrico o deshumidificador</h2>
       <p>Un tendedero eléctrico gasta entre 100 y 300 W y puede tardar varias horas; es útil para poca ropa pero no seca una colada grande. Un deshumidificador en un cuarto cerrado con la ropa tendida seca una colada con 1-1,5 kWh, parecido a una secadora de bomba de calor, aunque tarda más. Para familias que secan a diario, la secadora de bomba de calor suele ser la opción más cómoda y eficiente; para usos ocasionales, el deshumidificador tiene la ventaja de servir también contra la humedad de la casa.</p>

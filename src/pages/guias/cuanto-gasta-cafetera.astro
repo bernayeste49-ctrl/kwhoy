@@ -1,0 +1,137 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const eur = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const cent = (kwh: number) => (kwh * pa.media * tax * 100).toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' céntimos';
+const kwh = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const kwh3 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 3 });
+const path = '/guias/cuanto-gasta-cafetera/';
+const title = 'Cuánto gasta una cafetera por café y al mes: cápsulas, goteo, italiana y superautomática';
+const description = 'Cuántos kWh gasta cada tipo de cafetera por café, cuánto cuesta con el precio actual de la luz, lo que gasta la placa de la cafetera de goteo y por qué la cápsula cuesta mucho más que la electricidad.';
+
+// Supuestos de Selectra con potencias de fichas técnicas: potencia × minutos a plena potencia.
+const capsula = 1.26 * 1 / 60;          // Nespresso CitiZ, 1.260 W, ~1 minuto por café
+const superauto = 1.45 * 1.5 / 60;      // De'Longhi Magnifica S, 1.450 W, ~1,5 minutos por café
+const italianaTaza = 1.2 * 2 / 60;      // zona pequeña de vitro de 1.200 W, ~2 minutos por taza
+const italiana3 = italianaTaza * 3;     // cafetera italiana de 3 tazas
+const goteoJarra = 1.0 * 6 / 60;        // goteo de 1.000 W, ~6 minutos por jarra
+const placaW = 0.05;                    // placa calefactora: estimación de 50 W (no la publica ningún fabricante)
+const placa40 = placaW * 40 / 60;
+const placa4h = placaW * 4;
+// Física: 40 ml de agua de 20 °C a 90 °C
+const aguaEspresso = 0.04 * 4.186 * 70 / 3600;
+// Espera: límite legal de 0,50 W todo el año
+const espera = 0.5 * 8760 / 1000;
+
+// Ejemplo: una casa que hace una jarra de goteo al día
+const anualGoteoTermo = 365 * (goteoJarra + placaW * 5 / 60);
+const anualGoteo40 = 365 * (goteoJarra + placa40);
+const anualGoteo4h = 365 * (goteoJarra + placa4h);
+const anualCapsulas = 365 * 4 * capsula;
+
+const faqs = [
+  ['¿Cuánto gasta una cafetera de cápsulas por café?', 'Una cafetera de cápsulas tiene entre 1.200 y 1.500 W, pero solo funciona a plena potencia un minuto o poco más por café, incluido el calentamiento. Eso son unos 0,02 kWh, menos de un céntimo de luz. La cápsula cuesta mucho más: la OCU calcula 23 céntimos por café con cápsulas compatibles y 39 con las de Nespresso.'],
+  ['¿Qué gasta más, la cafetera de goteo o la de cápsulas?', 'Por café, gastan parecido. La diferencia la marca la placa que mantiene la jarra caliente: si se deja encendida toda la mañana, la de goteo puede gastar varias veces más al año que una de cápsulas. Las fabricadas desde 2015 se apagan solas a los 40 minutos como mucho si la jarra es de cristal, y a los 5 si es térmica.'],
+  ['¿Gasta mucho la cafetera enchufada?', 'Poco. La ley limita el consumo apagada o en espera a 0,50 W, que son unos 4,4 kWh al año aunque esté enchufada siempre. Las que muestran una pantalla pueden llegar a 0,80 W. Las cafeteras anteriores a 2015 no tienen estos límites ni el apagado automático.'],
+  ['¿La cafetera italiana gasta menos?', 'No necesariamente. La cafetera no consume, pero la placa sí, y pierde calor por los lados del cazo. Con una zona pequeña de 1.200 W, una italiana de tres tazas gasta del orden de 0,1 kWh, algo más por taza que una de cápsulas, aunque el café molido sale mucho más barato que la cápsula.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta una cafetera</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['Selectra: cuánto gasta hacer café con cápsulas, italiana, goteo o superautomática', 'https://selectra.es/energia/noticias/cafetera-2026-capsulas-italiana-goteo-consumo'],
+    ['Selectra (tarifaluzhora): la placa de la cafetera de goteo encendida', 'https://tarifaluzhora.es/noticias/cafetera-goteo-2026-placa-encendida-capsulas'],
+    ['OCU: cuánto cuesta hacer café en casa', 'https://www.ocu.org/electrodomesticos/cafeteras/noticias/cafe-en-casa'],
+    ['Reglamento (UE) 2023/826 sobre consumo en modo apagado y en espera', 'https://eur-lex.europa.eu/eli/reg/2023/826/oj/spa'],
+    ['Kaffeemacher: el consumo eléctrico de las máquinas de espresso', 'https://kaffeemacher.de/es/blogs/conocimientos-sobre-cafe/espresso-y-conciencia-ambiental-el-impacto-del-consumo-de-energia'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Una cafetera de cápsulas gasta unos <strong>0,02 kWh por café</strong>, menos de un céntimo de luz. Lo caro del café de casa no es la electricidad, sino la cápsula. Donde sí se escapa energía es en la <strong>placa de la cafetera de goteo</strong> si se queda encendida toda la mañana, y en las máquinas de espresso que tardan mucho en calentarse.</p>
+
+    <CosteTabla caption="Coste eléctrico de hacer café en casa" unidad="Por uso" rows={[
+      { n: 'Cápsulas: un café', kwh: Number(capsula.toFixed(3)), mes: 60 },
+      { n: 'Superautomática: un café', kwh: Number(superauto.toFixed(3)), mes: 60 },
+      { n: 'Italiana de 3 tazas en vitrocerámica', kwh: Number(italiana3.toFixed(3)), mes: 30 },
+      { n: 'Goteo: preparar una jarra', kwh: Number(goteoJarra.toFixed(3)), mes: 30 },
+      { n: 'Goteo: placa encendida 40 minutos', kwh: Number(placa40.toFixed(3)), mes: 30 },
+      { n: 'Goteo: placa encendida 4 horas', kwh: Number(placa4h.toFixed(3)), mes: 30 },
+    ]} />
+    <p class="muted">Potencias de las fichas técnicas de modelos habituales (cápsulas 1.260 W, superautomática 1.450 W, goteo 1.000 W, zona pequeña de vitro 1.200 W) por el tiempo a plena potencia que estima Selectra. La placa de la cafetera de goteo se calcula con 50 W, una estimación: ningún fabricante publica su consumo por separado. Al mes: dos cafés o una cafetera al día.</p>
+
+    <PerfilHorario horas={1} aparato="la cafetera" />
+
+    <section class="prose">
+      <h2>Por qué una cafetera de 1.500 W gasta tan poco</h2>
+      <p>Las cafeteras eléctricas tienen potencias altas, entre 1.000 y 1.500 W, parecidas a las de un hervidor. Pero esa potencia solo se usa durante uno o dos minutos: el tiempo de calentar el bloque térmico o la caldera y de hacer pasar el agua por el café. El resto del tiempo la máquina está parada o en espera.</p>
+      <p>Lo curioso es lo poco que se lleva el propio café. Subir los 40 ml de un espresso de 20 °C a 90 °C necesita unos {kwh3(aguaEspresso)} kWh. Una cafetera de cápsulas gasta en torno a {kwh3(capsula)} kWh por café, unas seis veces más: casi toda la energía se va en calentar las piezas metálicas de la máquina, que luego se enfrían solas. Por eso <strong>dos cafés seguidos gastan bastante menos que dos cafés separados por una hora</strong>: el segundo aprovecha la máquina ya caliente.</p>
+      <p>Con las máquinas de espresso con caldera, las de brazo que se usan como en un bar, ese efecto es mucho mayor. La tienda alemana Kaffeemacher, que mide el consumo de las máquinas que vende, explica que una de doble caldera puede tardar hasta 40 minutos en estar lista, y que un modelo de ese tipo necesita 0,6 kWh en su primera hora encendida. En sus cuentas, hacer cuatro capuchinos al día cuesta 0,42 kWh con una máquina poco eficiente y 0,18 kWh con una eficiente: unos 150 kWh al año frente a 65.</p>
+
+      <h2>Cuánto gasta cada tipo de cafetera</h2>
+      <ul>
+        <li><strong>De cápsulas.</strong> Calientan con un bloque térmico pequeño que está listo en pocos segundos. Unos {kwh3(capsula)} kWh por café, {cent(capsula)} con el precio medio de la luz del último mes. Muchas se apagan solas a los pocos minutos: según Selectra, la Nespresso CitiZ y la Essenza Mini vienen programadas para apagarse a los 9 minutos, y la Dolce Gusto Piccolo XS, al minuto.</li>
+        <li><strong>Superautomática.</strong> Muele el grano, prensa y prepara el café sola. Tiene más potencia y algo más de tiempo de funcionamiento: unos {kwh3(superauto)} kWh por café. Si se deja encendida entre café y café, mantiene caliente su circuito y gasta más.</li>
+        <li><strong>De goteo.</strong> Hace una jarra entera de una vez: unos {kwh3(goteoJarra)} kWh por jarra, poco por taza si se reparte entre varias personas. El gasto extra está en la placa que mantiene caliente la jarra de cristal.</li>
+        <li><strong>Italiana o moka.</strong> No es un aparato eléctrico: el consumo es el de la placa. Con una zona pequeña de vitrocerámica de 1.200 W y unos dos minutos por taza, una italiana de tres tazas ronda los {kwh3(italiana3)} kWh. En inducción gasta algo menos, pero necesita una cafetera con base magnética: las de aluminio de toda la vida no funcionan en inducción.</li>
+        <li><strong>Espresso manual de brazo.</strong> La que más puede gastar si se deja encendida, por la caldera, como se explica arriba. Las que calientan con bloque térmico están listas en pocos minutos y gastan mucho menos que las de una o dos calderas.</li>
+      </ul>
+
+      <h2>Lo que de verdad cuesta un café: la luz frente a la cápsula</h2>
+      <p>La OCU calculó el precio de un café hecho en casa según el sistema: unos 12 céntimos con café molido en italiana, de goteo, de émbolo o espresso; 14 céntimos con una superautomática y grano; 23 céntimos con cápsulas compatibles y 39 céntimos con cápsulas de Nespresso. La electricidad de ese café, con cualquier cafetera, se queda en uno o dos céntimos como mucho.</p>
+      <p>Dicho de otro modo: con dos cafés al día, la luz de una cafetera de cápsulas son unos {kwh(60 * capsula)} kWh al mes, {eur(60 * capsula)}; las cápsulas de Nespresso de ese mes, unos {(60 * 0.39).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € a los precios de la OCU. Si lo que buscas es gastar menos en café, el ahorro está en el tipo de café que compras, no en el consumo de la máquina.</p>
+
+      <h2>Un ejemplo realista: la jarra de goteo de cada mañana</h2>
+      <p>Una casa hace una jarra de café de goteo al día. La preparación son unos {kwh3(goteoJarra)} kWh. Lo que cambia la cuenta es cuánto tiempo pasa la jarra sobre la placa:</p>
+      <ul>
+        <li><strong>Con jarra térmica</strong>, que no necesita placa y obliga a la cafetera a apagarse en 5 minutos: unos {kwh(anualGoteoTermo)} kWh al año, {eur(anualGoteoTermo)}.</li>
+        <li><strong>Con jarra de cristal y el apagado automático a los 40 minutos</strong>: unos {kwh(anualGoteo40)} kWh al año, {eur(anualGoteo40)}.</li>
+        <li><strong>Con una cafetera antigua y la placa encendida de 8 a 12</strong>: unos {kwh(anualGoteo4h)} kWh al año, {eur(anualGoteo4h)}.</li>
+      </ul>
+      <p>Para comparar, cuatro cafés de cápsula al día suman unos {kwh(anualCapsulas)} kWh al año. Los importes están calculados con el precio medio de la luz del último mes, impuestos incluidos, y se actualizan solos. Son cantidades pequeñas al lado de un termo o una secadora, pero la placa encendida toda la mañana es casi todo el consumo de la cafetera, y además el café recalentado durante horas sabe peor.</p>
+
+      <h2>Lo que dice la ley: apagado automático y consumo en espera</h2>
+      <p>Desde 2015 las cafeteras domésticas que se venden en la UE tienen que apagarse o pasar a espera solas, y el Reglamento (UE) 2023/826, que se aplica desde el 9 de mayo de 2025, mantiene los plazos. Cuentan desde el último café:</p>
+      <ul>
+        <li><strong>Goteo con jarra aislante:</strong> como mucho 5 minutos.</li>
+        <li><strong>Goteo con jarra sin aislar</strong> (la de cristal): como mucho 40 minutos.</li>
+        <li><strong>Resto de cafeteras domésticas</strong> (cápsulas, superautomáticas, espresso): como mucho 30 minutos.</li>
+      </ul>
+      <p>El mismo reglamento limita el consumo apagada a 0,50 W, que bajará a 0,30 W a partir del 9 de mayo de 2027, y en espera a 0,50 W, o 0,80 W si la máquina muestra una pantalla o información. Aunque una cafetera pase todo el año enchufada, 0,50 W son unos {kwh(espera)} kWh, {eur(espera)} al año. Hay más información sobre esto en <a href="/guias/cuanto-gastan-aparatos-standby/">cuánto gastan los aparatos en standby</a>.</p>
+      <p>Las cafeteras compradas antes de 2015 no están obligadas a nada de esto. Si la tuya mantiene la placa encendida hasta que la apagas a mano, ese olvido es lo que más hace gastar a la cafetera.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Dejar la jarra en la placa toda la mañana.</strong> Pasa el café a un termo en cuanto esté hecho y apaga la cafetera.</li>
+        <li><strong>Alargar el apagado automático al máximo.</strong> Muchas cafeteras de cápsulas permiten subirlo hasta 30 minutos. Si no tomas un segundo café enseguida, deja el ajuste de fábrica.</li>
+        <li><strong>Encender la máquina de espresso mucho antes de usarla</strong>, o dejarla encendida todo el día "por si acaso". Con caldera, es la mayor parte de su consumo. Un enchufe con temporizador permite que esté caliente justo a la hora del desayuno.</li>
+        <li><strong>No quitar la cal.</strong> La cal se acumula en el bloque térmico y en los conductos, reduce el caudal y hace que la máquina trabaje peor. Sigue el aviso de descalcificación de la cafetera o las indicaciones del fabricante según la dureza del agua de tu zona.</li>
+        <li><strong>Usar la italiana en una zona más grande que su base.</strong> El calor que sobresale por los lados no calienta la cafetera y puede dañar el asa. Usa la zona más pequeña y retírala del fuego en cuanto empiece a borbotear.</li>
+        <li><strong>Llenar la italiana por encima de la válvula</strong> o apretar el café en el filtro. La válvula de seguridad tiene que quedar libre para que la presión no suba de más.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas</h2>
+      <ol>
+        <li><strong>Haz los cafés seguidos.</strong> Dos cafés a la vez aprovechan una sola vez el calentamiento de la máquina.</li>
+        <li><strong>Usa jarra térmica o un termo</strong> en lugar de la placa si haces café de goteo para varias personas.</li>
+        <li><strong>Apaga la cafetera cuando acabes</strong>, sobre todo las de espresso con caldera y las antiguas sin apagado automático.</li>
+        <li><strong>Si calientas agua para un café soluble o una infusión, usa el hervidor</strong> y solo con el agua de la taza; lo que gasta está en <a href="/guias/cuanto-gasta-hervidor-agua/">cuánto gasta un hervidor de agua</a>.</li>
+        <li><strong>No cambies la hora del café por el precio de la luz.</strong> Un café de cápsula cuesta lo mismo en la hora más cara que en la más barata a efectos prácticos: la diferencia, como muestra el gráfico, es de décimas de céntimo. Lo que sí conviene vigilar es la potencia: una cafetera de 1.500 W a la vez que el horno y el hervidor puede hacer saltar el limitador con 3,45 kW. Compruébalo con la <a href="/calculadora-potencia-contratada/">calculadora de potencia</a>.</li>
+      </ol>
+      <p>Si tu cafetera tiene otra potencia, puedes calcular su coste exacto con la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
