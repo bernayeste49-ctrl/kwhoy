@@ -21,7 +21,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gasta un microondas (cuanto-gasta-microondas)
 - [x] Cuánto gasta un hervidor de agua (cuanto-gasta-hervidor-agua)
 - [x] Cuánto gasta una cafetera (cuanto-gasta-cafetera)
-- [ ] Cuánto gasta un congelador
+- [x] Cuánto gasta un congelador (cuanto-gasta-congelador)
 - [ ] Cuánto gasta un robot aspirador
 - [ ] Cuánto gasta cargar el móvil y el portátil
 - [ ] Cuánto gastan las bombillas LED frente a las halógenas

@@ -12,6 +12,9 @@ const e0 = (v) => v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR'
     ['Rankia: derechos de extensión, acceso y enganche 2026', 'https://www.rankia.com/blog/luz-y-gas/7481645-cuanto-cuesta-subir-potencia-luz'],
     ['TarifaLuzHora: coste de bajar la potencia y potencias en múltiplos de 0,1 kW', 'https://tarifaluzhora.es/tramites/aumentar-potencia-electrica'],
     ['Kompara: plazo mínimo entre cambios (Real Decreto 88/2026)', 'https://kompara.es/luz/tramites/cambiar-potencia-contratada'],
+    ['Endesa: cuánto cuesta bajar la potencia y cómo se mide la potencia máxima', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/bajar-potencia-cuanto-cuesta'],
+    ['e-distribución: manual para reconectar el ICP del contador desde la web', 'https://edistribucion.com/content/dam/edistribucion/servicios/descargables/manual-acceso-online-contador-reconexion-ICP-ES.pdf'],
+    ['CNMC: el boletín eléctrico, qué es y para qué sirve', 'https://cnmc.es/sites/default/files/editor_contenidos/Energia/Consumidores/3.2%20Bolet%C3%ADn%20el%C3%A9ctrico%2C%20qu%C3%A9%20es%20y%20para%20qu%C3%A9%20sirve.pdf'],
   ]}>
     <p class="lead">Con la tarifa regulada, cada kW contratado cuesta unos <strong>{e0(kwAno)} al año</strong> con impuestos, aunque no lo uses. Bajar de 5,75 a 4,6 kW ahorra unos {e0(kwAno * 1.15)} al año, y el cambio cuesta unos 11 € con IVA.</p>
     <section class="prose">
@@ -70,6 +73,18 @@ const e0 = (v) => v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR'
         <li><strong>Aire acondicionado o bomba de calor:</strong> 800-1.500 W por equipo en funcionamiento normal.</li>
       </ul>
       <p>Con 3,45 kW se puede tener horno, frigorífico, luces y tele a la vez, pero no horno y lavadora calentando al mismo tiempo. Con 4,6 kW ya caben dos aparatos grandes a la vez. Aprender a no juntar el horno con la lavadora es, para muchas casas, la diferencia entre necesitar 4,6 o 3,45 kW.</p>
+
+      <h2>Por qué la potencia máxima de la factura puede engañar</h2>
+      <p>La potencia máxima que aparece en la factura o en la web de la distribuidora no es el pico instantáneo de tu casa. Como explica Endesa, es una <strong>media de un cuarto de hora</strong>: si durante quince minutos tienes encendidos 2 kW de forma continua y en un momento arrancan el horno y el hervidor juntos, ese pico de unos segundos queda diluido en la media. El limitador del contador, en cambio, reacciona a la potencia del momento.</p>
+      <p>Por eso un máximo registrado de 3,2 kW no significa que 3,45 kW te vayan a sobrar siempre. Si vas a bajar justo por encima de tu máximo, deja algo de margen, o aprovecha para cambiar costumbres: no encender el horno mientras la lavadora calienta el agua, ni el secador de pelo con la vitro a tope. Los aparatos que calientan con resistencia son los que provocan los picos.</p>
+
+      <h2>Si después de bajar te salta el limitador</h2>
+      <p>Con contador inteligente, el interruptor de control de potencia (ICP) va dentro del propio contador. Cuando pides más potencia de la contratada, corta el suministro de toda la casa. Lo primero es apagar el aparato que lo ha provocado. Después, según el manual de e-distribución, puedes pedir la reconexión desde el área de clientes de la distribuidora con el botón "Reconectar ICP" y esperar unos segundos a que el sistema lo intente. Solo funciona en contadores telegestionados y cuando el corte se debe a exceso de potencia.</p>
+      <p>Si la luz no vuelve, el problema no es la potencia contratada: puede haber saltado el interruptor general o un diferencial del cuadro de tu casa, que se rearman a mano. La misma pantalla de la distribuidora muestra la potencia instantánea y el porcentaje de uso frente a la contratada, una buena forma de comprobar en directo cuánto suman tus aparatos encendidos.</p>
+
+      <h2>Antes de bajar, mira tu boletín eléctrico</h2>
+      <p>Bajar potencia no exige papeles, pero conviene saber qué pasaría si un día necesitas volver a subir. La CNMC recuerda que el boletín eléctrico (certificado de instalación eléctrica) indica la <strong>potencia máxima admisible</strong> de la vivienda: es el límite que se puede contratar. Mientras vuelvas a una potencia por debajo de ese límite, basta con pedirlo y pagar los derechos de la tabla de arriba. Si necesitas superarlo, hará falta un boletín nuevo, firmado por un instalador autorizado, y quizá obras en la instalación.</p>
+      <p>Además, si el boletín tiene más de 20 años y hay que modificar el contrato, la distribuidora puede pedir que se revise. No caduca por sí solo, pero en casas antiguas es mejor comprobarlo con tiempo que descubrirlo con prisas, por ejemplo al instalar aerotermia, una placa de inducción o un cargador para el coche.</p>
 
       <h2>Si tienes coche eléctrico</h2>
       <p>Un cargador doméstico suele trabajar a 2,3, 3,7 o 7,4 kW. Como el periodo valle permite contratar una potencia distinta, lo más habitual es dejar la potencia de punta como estaba y subir solo la de valle para cargar de noche, que es mucho más barata por kW. Muchos cargadores tienen además un control dinámico que baja la potencia de carga si en casa se enciende otro aparato.</p>

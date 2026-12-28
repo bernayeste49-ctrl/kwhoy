@@ -1,0 +1,136 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const e = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
+const n0 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 0 });
+// Ejemplo: arcón viejo en el garaje (≈450 kWh/año) frente a arcón nuevo de 198 l (160 kWh/año)
+const viejo = 450;
+const nuevo = 160;
+// Mismo vertical de 242 l en clase E (234 kWh) y F (294 kWh), fichas de Balay
+const claseE = 234;
+const claseF = 294;
+// Escarcha: 3 mm aumentan el consumo un 30 % según la OCU
+const escarcha = claseE * 0.3;
+const path = '/guias/cuanto-gasta-congelador/';
+const title = 'Cuánto gasta un congelador al año: arcón frente a vertical';
+const description = 'Cuántos kWh gasta un arcón o un congelador vertical según su tamaño y etiqueta, cuánto cuesta al mes con el precio actual de la luz, qué pasa en el garaje y cuánto aguanta un corte de luz.';
+const faqs = [
+  ['¿Cuánto gasta un congelador al mes?', 'Un arcón pequeño y moderno gasta unos 13 kWh al mes (160 kWh al año); un vertical No Frost de unos 240 litros, entre 19 y 25 kWh; un arcón grande y antiguo puede pasar de 35. La tabla de esta página los pasa a euros con el precio medio de la luz de los últimos 30 días.'],
+  ['¿Gasta menos un arcón o un congelador vertical?', 'A igual capacidad, el arcón suele gastar menos: el frío pesa y no se escapa al abrir la tapa. La OCU da 150-350 kWh al año para los arcones y unos 300 kWh para los verticales altos. El vertical es más cómodo, ocupa menos suelo y casi siempre es No Frost.'],
+  ['¿Puedo tener el congelador en el garaje?', 'Depende de su clase climática, que viene en la placa de características. Un aparato SN funciona desde 10 °C, uno N desde 16 °C, y por arriba los ST aguantan hasta 38 °C y los T hasta 43 °C. Fuera de ese rango no se garantiza que mantenga los -18 °C.'],
+  ['¿Cuánto aguanta un congelador sin luz?', 'La AESAN indica que, sin abrir la puerta, un congelador mantiene la temperatura de congelación al menos 24-48 horas. La ficha de cada modelo da su "autonomía": las horas que tarda en pasar de -18 °C a -9 °C, que en los modelos que hemos revisado va de 9 a 25 horas.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un congelador</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: guía de compra de congeladores', 'https://www.ocu.org/electrodomesticos/frigorificos/informe/congeladores-guia-de-compra-n743436'],
+    ['OCU: cómo ahorrar energía con la nevera y el congelador', 'https://www.ocu.org/electrodomesticos/frigorificos/consejos/ahorrar-frigo'],
+    ['Repsol: consumo de un arcón congelador', 'https://www.repsol.es/particulares/asesoramiento-consumo/consumo-arcon-congelador/'],
+    ['Liebherr: clases climáticas y tiempo de conservación', 'https://www.liebherr.com/es-es/refrigeradores-congeladores/preguntas-frecuentes-3226060'],
+    ['Balay 3GFE564ME: ficha técnica (vertical, clase E)', 'https://media3.bsh-group.com/Documents/specsheet/es-ES/3GFE564ME.pdf'],
+    ['Balay 3GFF568XE: ficha técnica (vertical, clase F)', 'https://media3.bsh-group.com/Documents/specsheet/es-ES/3GFF568XE.pdf'],
+    ['Hisense FT200N1AWDL: ficha del arcón de 198 litros', 'https://hisense.es/p/000000000020018118'],
+    ['TarifaLuzHora: por qué un combi deja de congelar en un garaje frío', 'https://tarifaluzhora.es/noticias/congelador-garaje-2026-combi-deja-congelar-frio'],
+    ['AESAN: alimentos refrigerados y congelados tras un corte de luz', 'https://www.aesan.gob.es/es/actualidad/actualidad-noticias/alimentos_refrigerados'],
+    ['Reglamento (UE) 2019/2019 de ecodiseño de aparatos de refrigeración (DOUE)', 'https://www.boe.es/doue/2019/315/L00187-00208.pdf'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Un congelador aparte gasta <strong>entre 150 y 350 kWh al año si es moderno</strong>, y un arcón grande y viejo puede llegar a 450-500. Como funciona día y noche, lo que manda no es la hora sino cuánto trabaja: el tamaño, la etiqueta, dónde está y el hielo que tenga dentro.</p>
+
+    <CosteTabla caption="Coste de tener un congelador enchufado" unidad="Al día" rows={[
+      { n: 'Arcón de 198 l, clase D (160 kWh al año)', kwh: 0.44, mes: 30 },
+      { n: 'Vertical No Frost de 242 l, clase E (234 kWh al año)', kwh: 0.64, mes: 30 },
+      { n: 'Vertical No Frost de 242 l, clase F (294 kWh al año)', kwh: 0.81, mes: 30 },
+      { n: 'Arcón grande o de más de 10 años (≈450 kWh al año)', kwh: 1.23, mes: 30 },
+    ]} />
+    <p class="muted">Las tres primeras filas son modelos reales a la venta, con el consumo de su ficha. El congelador funciona a todas horas, así que la columna «media» es la que refleja su coste real.</p>
+
+    <section class="prose">
+      <h2>Por qué gasta lo que gasta</h2>
+      <p>Un congelador no consume de forma continua. El compresor arranca cuando la temperatura de dentro sube y se para al llegar a la consigna, normalmente -18 °C. Lo que decide el consumo anual es cuánto calor tiene que sacar: el que entra por las paredes y la junta, el que entra cada vez que abres y el de la comida que metes. Por eso un aparato con buen aislamiento y en un sitio fresco puede pasarse buena parte del día parado.</p>
+      <p>Liebherr lo resume en sus preguntas frecuentes: los modelos de ahorro energético suelen funcionar <em>más tiempo</em>, pero consumen menos. Llevan compresores que trabajan a menos potencia durante más rato, en lugar de arrancar a tope y pararse. Si oyes el tuyo funcionar mucho, no es por sí solo señal de que gaste más.</p>
+      <p>El consumo que marca la etiqueta se mide en laboratorio con la norma de ensayo, a temperatura ambiente controlada y sin abrir la puerta. En casa casi siempre se gasta algo más, y mucho más si el aparato está en un sitio caluroso o lleno de escarcha.</p>
+
+      <h2>Arcón, vertical o el congelador del combi</h2>
+      <p>La OCU distingue tres situaciones, con capacidades y consumos muy distintos:</p>
+      <ul>
+        <li><strong>Arcón (horizontal).</strong> Tapa por arriba, interior diáfano, de 100 a 450 litros. Consume entre 150 y 350 kWh al año según la OCU. Al abrir la tapa el aire frío, que pesa más, se queda dentro, y por eso suelen conservar mejor el frío. La pega: hay que hacer hueco de al menos un metro de ancho, buscar las cosas a ciegas y casi todos se descongelan a mano.</li>
+        <li><strong>Vertical.</strong> Puerta frontal y cajones, unos 200 litros reales en los de 1,8-1,9 m de alto. Los altos rondan los 300 kWh al año y los bajos (de 60 u 80 cm) unos 200 o menos. Casi todos son No Frost, así que no acumulan hielo.</li>
+        <li><strong>El congelador del combi.</strong> Entre 60 y 75 litros reales. No tiene consumo propio en la factura: va incluido en el del frigorífico, que se explica en la <a href="/guias/cuanto-gasta-frigorifico/">guía de cuánto gasta un frigorífico</a>.</li>
+      </ul>
+      <p>Las fichas de los fabricantes muestran bien la diferencia en conservación del frío. El arcón Hisense de 198 litros declara 18 horas de autonomía si se corta la luz; los dos verticales Balay de 242 litros, 9 horas. La autonomía es el tiempo que tarda la comida en pasar de -18 °C a -9 °C con la puerta cerrada.</p>
+      <p>Para congelar comida fresca, y no solo guardar la que ya viene congelada, el compartimento tiene que ser de cuatro estrellas: según la OCU son los únicos que alcanzan entre -18 y -24 °C y sirven para congelar alimentos. Los arcones y verticales lo son; algunos congeladores pequeños de frigoríficos de una puerta no.</p>
+
+      <h2>Cómo leer la etiqueta y la ficha</h2>
+      <p>Desde marzo de 2021 la etiqueta de los aparatos de frío va de la A a la G, sin los antiguos signos "+". Lo más útil no es la letra sino el número de <strong>kWh al año</strong>, que te deja comparar modelos del mismo tamaño. Un ejemplo con dos congeladores verticales de Balay, iguales por fuera (186 × 60 cm, 242 litros, No Frost): el de clase E declara {claseE} kWh al año y el de clase F, {claseF}. Son {claseF - claseE} kWh más al año por una letra, unos {e(claseF - claseE)} con el precio medio actual de la luz, cada año que dure el aparato.</p>
+      <p>En la ficha técnica merece la pena mirar dos datos más:</p>
+      <ul>
+        <li><strong>Capacidad de congelación en kg cada 24 horas.</strong> Es lo máximo que puede congelar de golpe sin que suba la temperatura de lo que ya hay dentro. En los modelos citados va de 9 kg (el arcón de 198 litros) a 18-20 kg (los verticales). Si haces una compra grande de carne o pescado, meterla en varios días evita que el aparato trabaje a tope durante horas y que la comida se congele despacio.</li>
+        <li><strong>Clase climática.</strong> Indica entre qué temperaturas de la habitación funciona bien. Según Liebherr, SN va de 10 a 32 °C, N de 16 a 32 °C, ST de 16 a 38 °C y T de 16 a 43 °C. Un aparato SN-T cubre de 10 a 43 °C.</li>
+      </ul>
+
+      <h2>El congelador en el garaje o el trastero</h2>
+      <p>Es donde suele acabar el arcón, y es donde más gasta. En verano, un garaje sin ventilación puede estar muchos grados por encima de una cocina, y el compresor tiene que sacar ese calor extra. En invierno ocurre lo contrario: por debajo de la clase climática el aparato puede no funcionar bien. Pasa sobre todo con muchos combis sencillos de un solo compresor, cuyo termostato está en la parte de frigorífico: si el garaje está frío, el frigorífico apenas pide frío y el congelador deja de enfriar lo suficiente.</p>
+      <p>Antes de bajar un aparato al garaje, mira en la placa de características su clase climática. Algunos arcones están pensados para eso: el Hisense citado anuncia una función que lo mantiene funcionando con temperaturas exteriores de hasta -15 °C. Ojo también con el trastero comunitario: la OCU advierte de que normalmente los planes urbanísticos no permiten instalar allí un arcón.</p>
+
+      <h2>Un ejemplo con números: el arcón viejo del garaje</h2>
+      <p>Una casa tiene un combi en la cocina y, en el garaje, un arcón grande de hace más de diez años. Repsol estima que un congelador de esa edad puede gastar el doble que uno moderno de la misma capacidad, y los de más de 350 litros poco eficientes superan los 400 kWh al año y llegan a 500.</p>
+      <ul>
+        <li><strong>Arcón viejo:</strong> unos {n0(viejo)} kWh al año, que con el precio medio de los últimos 30 días son unos {e(viejo)} al año.</li>
+        <li><strong>Arcón nuevo de 198 litros</strong> como el de la tabla: {n0(nuevo)} kWh al año, unos {e(nuevo)}.</li>
+        <li><strong>Diferencia:</strong> {n0(viejo - nuevo)} kWh al año, unos {e(viejo - nuevo)}.</li>
+      </ul>
+      <p>Si el arcón está medio vacío casi todo el año, la cuenta es aún más clara: quizá baste con el congelador del combi y un vertical bajo, o con ninguno. Si se usa de verdad (caza, huerto, compras grandes), cambiarlo compensa más cuanto más viejo sea, y sobre todo cuando ya empieza a dar problemas.</p>
+      <p>El hielo cuenta tanto como la edad. Según la OCU, una capa de 3 mm de escarcha en las paredes aumenta el consumo un 30 %. En el vertical de clase E serían unos {n0(escarcha)} kWh más al año, unos {e(escarcha)}: casi lo mismo que bajar una letra en la etiqueta. Las cifras se recalculan cada día con los precios PVPC de los últimos 30 días, con impuestos.</p>
+
+      <h2>Errores habituales</h2>
+      <ul>
+        <li><strong>Bajar la temperatura de más.</strong> -18 °C basta para conservar la mayoría de los alimentos. Ponerlo a -22 o -24 °C "por si acaso" solo hace que el compresor trabaje más.</li>
+        <li><strong>Dejar crecer el hielo.</strong> La OCU recomienda descongelar cuando la capa pase de 3 mm. Si vuelve a formarse enseguida, lo normal es que la junta no cierre bien.</li>
+        <li><strong>Meterlo pegado a la pared o junto a una fuente de calor.</strong> Necesita unos centímetros libres para que circule el aire por detrás, y nada de sol directo ni de caldera al lado.</li>
+        <li><strong>Meter comida caliente.</strong> Deja que se enfríe antes; además de gastar más, calienta lo que hay alrededor.</li>
+        <li><strong>Usar la congelación rápida a destiempo.</strong> Sirve para que la comida nueva se congele deprisa, y la OCU aconseja activarla el día antes de meter una compra grande. Dejarla puesta sin motivo hace que el compresor no pare: Liebherr indica que su función SuperFrost se desactiva sola como máximo a las 65 horas.</li>
+        <li><strong>Abrir el congelador durante un corte de luz.</strong> La AESAN explica que, con la puerta cerrada, mantiene la congelación al menos 24-48 horas. Al volver la luz, lo que aún tenga cristales de hielo, esté duro y frío se puede volver a congelar; lo que se haya descongelado del todo y no sepas cuánto tiempo lleva así, mejor tirarlo.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y cuándo hacer las tareas que más gastan</h2>
+      <p>El congelador consume a cualquier hora y no tiene sentido intentar apagarlo en las horas caras: la comida se calentaría y luego tendría que recuperar el frío. Lo que sí se puede mover de hora son las dos tareas que lo hacen trabajar a tope:</p>
+      <ol>
+        <li><strong>La congelación rápida antes de una compra grande.</strong> Actívala por la noche o en fin de semana, cuando la luz suele ser más barata, y mete la comida al día siguiente.</li>
+        <li><strong>La descongelación de un arcón.</strong> Al volver a enchufarlo vacío, el compresor trabaja sin parar hasta bajar a -18 °C. Hacerlo en una tarde de sábado o domingo, o empezar a enfriarlo de madrugada, cae en periodo valle.</li>
+      </ol>
+      <p>Para el día a día, lo que más ahorra es lo de siempre: temperatura de -18 °C, junta en buen estado (si una hoja de papel atrapada en la puerta sale sin resistencia, no cierra), aparato lejos del calor y sin hielo, y un tamaño acorde a lo que de verdad congelas. Un arcón a medio llenar enfría aire en lugar de comida.</p>
+    </section>
+
+    <PerfilHorario horas={3} aparato="la congelación rápida o el enfriado tras descongelar" />
+
+    <section class="prose">
+      <h2>Reparar antes que tirar: lo que dice la norma europea</h2>
+      <p>El Reglamento (UE) 2019/2019 de ecodiseño, que se aplica desde el 1 de marzo de 2021 a frigoríficos y congeladores domésticos, obliga a los fabricantes a tener piezas de repuesto durante años después de dejar de vender un modelo:</p>
+      <ul>
+        <li><strong>Al menos siete años</strong> para termostatos, sensores de temperatura, placas electrónicas y bombillas, que se sirven a los técnicos profesionales.</li>
+        <li><strong>Al menos siete años</strong> para tiradores, bisagras, bandejas y cestos, que también puede comprar el usuario.</li>
+        <li><strong>Al menos diez años</strong> para las juntas de la puerta.</li>
+        <li>Las piezas tienen que llegar en un plazo máximo de <strong>15 días laborables</strong> desde el pedido.</li>
+      </ul>
+      <p>La junta es justo la pieza que más se estropea y la que más dispara el consumo cuando falla. Si tu congelador tiene pocos años y cada vez acumula hielo antes, cambiar la goma suele ser mucho más barato que cambiar el aparato, y devuelve el consumo a lo que marcaba la etiqueta.</p>
+      <p>Para calcular otros aparatos de la casa con tu propio consumo, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>; y para ver cuánto pesa el frío en el total, la guía de <a href="/guias/cuanto-gasta-una-casa-al-mes-de-luz/">cuánto gasta una casa al mes de luz</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>
