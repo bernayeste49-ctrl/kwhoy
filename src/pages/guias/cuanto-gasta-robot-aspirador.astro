@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const e = (kwh: number, p: number = pa.media) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const n1 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+const n2 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+// Baterías de ficha: 14,4 V × 2.600 mAh ≈ 37 Wh; 14,4 V × 5.200 mAh ≈ 75 Wh
+const batBasico = 0.037;
+const batAlto = 0.075;
+// Autovaciado: base de 1.000 W unos 10 segundos (Selectra, con ficha de Xiaomi)
+const vaciado = 0.003;
+// Secado de mopas con aire caliente: 90 W durante 2 horas como mínimo (Xiaomi X10+)
+const secado = 0.09 * 2;
+// Ejemplo: aspira a diario (una carga completa al día), autovacía a diario y friega 3 días por semana con secado caliente
+const fregadosMes = 13;
+const mesCarga = batAlto * 30;
+const mesVaciado = vaciado * 30;
+const mesSecado = secado * fregadosMes;
+const mesTotal = mesCarga + mesVaciado + mesSecado;
+const mesBasico = batBasico * 30;
+// Aspiradora de cable de 700 W, media hora al día (Endesa)
+const escoba = 0.7 * 0.5 * 30;
+// Cada vatio en espera las 24 horas
+const porVatioMes = 0.001 * 24 * 30;
+const path = '/guias/cuanto-gasta-robot-aspirador/';
+const title = 'Cuánto gasta un robot aspirador al mes: carga, base de autovaciado y secado de mopas';
+const description = 'Cuántos kWh gasta un robot aspirador en cada carga, qué añaden la base de autovaciado y el secado de mopas con aire caliente, cuánto cuesta al mes con el precio actual de la luz y cómo programarlo para que gaste menos.';
+const faqs = [
+  ['¿Cuánto gasta un robot aspirador al mes?', 'Solo de batería, entre 1 y 2,3 kWh al mes si hace una limpieza completa cada día: las baterías habituales tienen entre 37 y 75 Wh. Si la estación seca las mopas con aire caliente, ese secado puede gastar tanto o más que el propio robot. La tabla de esta página lo pasa a euros con el precio medio de la luz de los últimos 30 días.'],
+  ['¿Gasta mucho la base de autovaciado?', 'Muy poco en energía: el motor tiene mucha potencia (de 650 a 1.000 W en las fichas que hemos revisado), pero funciona unos segundos. Según el cálculo de Selectra con la ficha de Xiaomi, cada vaciado son unos 0,003 kWh.'],
+  ['¿Gasta luz el robot cuando está en la base?', 'Sí, algo. La base mantiene la batería cargada y la estación tiene electrónica y wifi encendidas. Los fabricantes casi nunca publican ese consumo; la OCU señala un consumo en espera alto como punto débil de algún modelo de gama alta. Cada vatio continuo son unos 0,72 kWh al mes.'],
+  ['¿Gasta menos un robot que una aspiradora normal?', 'Por limpieza, sí. Endesa calcula que una aspiradora de 700 W media hora al día gasta 10,5 kWh al mes, unas diez veces más que un robot. Pero la OCU recuerda que los robots rinden peor en alfombras y rincones, así que la mayoría de casas siguen necesitando una aspiradora para la limpieza a fondo.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta un robot aspirador</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['OCU: análisis de 59 robots aspiradores', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2021/robotsaspiradores181121'],
+    ['OCU: ficha de laboratorio del Dreame L40 Ultra', 'https://www.ocu.org/electrodomesticos/robot-aspirador/comparador/dreame-l40-ultra/191/112211'],
+    ['Xiaomi Robot Vacuum X10: especificaciones', 'https://www.mi.com/es/product/xiaomi-robot-vacuum-x10/specs/'],
+    ['Roborock Qrevo: manual con datos eléctricos de robot y base', 'https://support.roborock.com/hc/en-us/article_attachments/46139646928409'],
+    ['Tapo RV30 Max Plus: especificaciones', 'https://www.tapo.com/es/product/tapo-rv30-max-plus-robot-vacuum/specs'],
+    ['Tapo: consumo del robot cuando está en la base', 'https://www.tapo.com/es/faq/267/'],
+    ['Selectra: consumo de un robot aspirador y de su base', 'https://selectra.es/energia/noticias/robot-aspirador-2026-consumo-mes-base-carga'],
+    ['Endesa: cuánta energía consume un robot aspirador', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/cuanta-energia-consume-robot-aspirador'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">El robot en sí gasta muy poco: <strong>una carga completa son entre 0,04 y 0,08 kWh</strong>, céntimos al mes aunque limpie a diario. Lo que de verdad puede subir la cuenta es la estación: el <strong>secado de mopas con aire caliente</strong> gasta más que el propio robot, y la base nunca se apaga del todo.</p>
+
+    <CosteTabla caption="Coste de cada parte de un robot aspirador" unidad="Por uso" rows={[
+      { n: 'Carga completa, robot básico (batería de 37 Wh)', kwh: batBasico, mes: 30 },
+      { n: 'Carga completa, robot de gama media-alta (75 Wh)', kwh: batAlto, mes: 30 },
+      { n: 'Autovaciado de la base (1.000 W, unos 10 segundos)', kwh: vaciado, mes: 30 },
+      { n: 'Secado de mopas con aire caliente (90 W, 2 horas)', kwh: secado, mes: 13 },
+      { n: 'Estación en espera, por cada vatio durante 24 horas', kwh: 0.024, mes: 30 },
+    ]} />
+    <p class="muted">Al mes: una carga y un vaciado al día, y secado de mopas tres días por semana. Las baterías salen de multiplicar la tensión por la capacidad de las fichas (14,4 V × 2.600 o 5.200 mAh). El cargador pierde algo de energía, así que lo que marca el contador es un poco más.</p>
+
+    <PerfilHorario horas={2} aparato="el robot aspirador" />
+
+    <section class="prose">
+      <h2>Por qué un robot gasta tan poco (y la base no tanto)</h2>
+      <p>Un robot aspirador funciona con una batería de litio de 14,4 V, como la de una herramienta eléctrica. Con ella mueve dos ruedas, los cepillos, un pequeño motor de succión y los sensores que le sirven para orientarse. Todo eso cabe en unos pocos vatios: Xiaomi declara 46 W para su X10, frente a los 700 W o más de una aspiradora de cable. Cuando la batería baja, vuelve solo a la base y recarga.</p>
+      <p>La cifra que sale en la caja en pascales (Pa), como «5.300 Pa» o «17.000 Pa», es la fuerza de succión, no el consumo eléctrico. Un robot con más succión no gasta necesariamente más luz al mes: lo que cuenta es cuánta batería consume y cuántas veces se recarga.</p>
+      <p>La base es otra historia. En un modelo sencillo solo carga, con una salida de 10 a 30 W según las fichas de Tapo, Xiaomi y Roborock. En las estaciones completas hay además un motor de autovaciado de 650 a 1.000 W, una bomba para lavar las mopas y, en muchas, un ventilador con resistencia que seca las mopas con aire caliente durante horas. El manual del Roborock Qrevo, por ejemplo, indica que la base consume 3 A a 230 V mientras vacía el depósito (hasta unos 690 W) y 0,6 A en el resto de funciones.</p>
+
+      <h2>Tres tipos de robot y lo que gasta cada uno</h2>
+      <ul>
+        <li><strong>Robot con base de carga simple.</strong> Es lo más barato y lo que menos gasta: solo la recarga de la batería. Hay que vaciar a mano el depósito, que en los modelos que analizó la OCU iba de 0,29 a 0,55 litros.</li>
+        <li><strong>Robot con base de autovaciado.</strong> La base aspira el depósito del robot a una bolsa. El motor es muy potente pero solo funciona unos segundos: unos 0,003 kWh por vaciado, menos de un céntimo al mes aunque lo haga a diario.</li>
+        <li><strong>Estación «todo en uno» que friega.</strong> Lava las mopas con agua limpia, recoge el agua sucia y las seca. Si el secado es con aire caliente, es la función que más gasta de todo el conjunto: en el X10+ de Xiaomi, 90 W durante al menos 2 horas, unos 0,18 kWh cada vez. Otras estaciones declaran mucha menos potencia: la del Xiaomi H50, 23 W entre secado y carga, según la recopilación de fichas de Selectra.</li>
+      </ul>
+
+      <h2>Un ejemplo con números: piso de 90 m² con estación que friega</h2>
+      <p>Un robot de gama media-alta con batería de 75 Wh aspira toda la casa cada día y vuelve a la base con la batería casi vacía. La estación vacía el depósito después de cada limpieza, y tres días por semana el robot también friega y la estación seca las mopas con aire caliente.</p>
+      <ul>
+        <li><strong>Recargas:</strong> {n2(mesCarga)} kWh al mes, unos {e(mesCarga)}.</li>
+        <li><strong>Autovaciados:</strong> {n2(mesVaciado)} kWh al mes, unos {e(mesVaciado)}.</li>
+        <li><strong>Secado de mopas:</strong> {n2(mesSecado)} kWh al mes ({fregadosMes} secados), unos {e(mesSecado)}.</li>
+        <li><strong>Total:</strong> {n1(mesTotal)} kWh al mes, unos {e(mesTotal)} con el precio medio de los últimos 30 días.</li>
+      </ul>
+      <p>El secado de las mopas, que solo funciona tres días por semana, gasta más que todas las recargas del mes juntas. Un robot básico con batería de 37 Wh y la misma rutina de aspirado se quedaría en {n2(mesBasico)} kWh al mes, unos {e(mesBasico)}. Para comparar: una aspiradora de cable de 700 W usada media hora al día son {n1(escoba)} kWh al mes, unos {e(escoba)}.</p>
+      <p>A esto hay que sumar lo que gasta la estación en espera, que los fabricantes casi nunca publican. Cada vatio que consuma de forma continua añade {n2(porVatioMes)} kWh al mes y casi 9 kWh al año. La forma de saberlo con tu aparato es un enchufe medidor de consumo: déjalo un día entero con el robot en la base y apunta la cifra.</p>
+
+      <h2>Errores habituales que hacen gastar más</h2>
+      <ul>
+        <li><strong>Dejar el secado caliente siempre al máximo.</strong> Muchas apps permiten elegir la duración del secado (2, 3 o 4 horas). Si la casa no es húmeda o el robot ha fregado poco, la opción más corta suele bastar.</li>
+        <li><strong>Fregar a diario sin necesidad.</strong> Cada fregado con secado caliente gasta más que varias recargas. Si se puede, aspira cada día y friega solo algunos.</li>
+        <li><strong>No limpiar cepillos ni filtros.</strong> El pelo enredado en el cepillo y un filtro sucio hacen que los motores trabajen más, la batería dure menos y el robot tenga que volver a la base a mitad de limpieza. Endesa y los fabricantes recomiendan seguir el mantenimiento del manual.</li>
+        <li><strong>Usar siempre la succión máxima.</strong> El modo eco limpia algo más despacio pero gasta menos batería, y en suelo duro suele ser suficiente.</li>
+        <li><strong>Poner la base en un rincón difícil.</strong> Si el robot no encuentra bien la base o no tiene espacio para entrar, puede quedarse sin batería fuera de ella y la siguiente limpieza empezará con la batería a medias.</li>
+      </ul>
+
+      <h2>Seguridad y vida de la batería</h2>
+      <p>Las baterías de litio no deben quedar al sol, junto a un radiador o en una terraza con heladas: el calor y el frío extremos las degradan antes. Usa solo la base y el adaptador originales, y si la batería se hincha o el robot se calienta mucho, desenchúfalo y consulta al servicio técnico. Algunos fabricantes desaconsejan cambiar la batería uno mismo; la ficha de la OCU del Dreame L40 Ultra lo recoge. Con el tiempo la batería pierde capacidad, y un robot que antes limpiaba toda la casa de una vez empieza a volver a recargar a mitad: no gasta mucha más luz, pero tarda más.</p>
+      <p>Antes de una limpieza, recoge cables, cordones de persianas y calcetines del suelo. Es la causa más habitual de que el robot se atasque y gaste batería sin limpiar.</p>
+
+      <h2>Cómo gastar menos y a qué hora programarlo</h2>
+      <p>El robot recarga justo después de limpiar, y la estación seca las mopas en ese momento. Por eso la hora a la que programas la limpieza decide también la hora a la que gasta la luz. Con el PVPC, lo más barato es que limpie y recargue en periodo valle (de 0:00 a 8:00 los laborables y todo el día los fines de semana y festivos) o en las horas de mediodía con mucha producción solar, que el gráfico de arriba marca en verde cuando lo son.</p>
+      <ol>
+        <li><strong>Programa la limpieza con la casa vacía y en horas baratas.</strong> Si trabajas fuera, a primera hora de la mañana todavía es valle; los fines de semana cualquier hora lo es.</li>
+        <li><strong>Separa el secado de las horas punta.</strong> Si friegas por la tarde, las dos o tres horas de secado caen de lleno en la punta de 18:00 a 22:00. Mejor fregar por la mañana o el fin de semana.</li>
+        <li><strong>Limpia por zonas.</strong> Las apps con mapa permiten aspirar a diario solo la cocina y el salón, y el resto dos o tres veces por semana.</li>
+        <li><strong>Mide la espera.</strong> Si la estación gasta varios vatios sin hacer nada y no usas la limpieza diaria, un enchufe con temporizador que la desconecte unas horas puede ahorrar más que cualquier otro ajuste. Comprueba antes en el manual que el robot no pierde la programación al quedarse sin corriente.</li>
+      </ol>
+      <p>Para comparar con otros aparatos de la casa, mira <a href="/guias/cuanto-gastan-aparatos-standby/">cuánto gastan los aparatos en standby</a> o calcula el tuyo con la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

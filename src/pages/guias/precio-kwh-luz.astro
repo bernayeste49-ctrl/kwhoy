@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import GuideMeta from '../../components/GuideMeta.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages, getDay, madridDate, availableMonths, getMonth, monthName, monthSlug, fmtPrice } from '../../lib/prices.js';
-import { REGULADO } from '../../lib/tarifas.js';
+import { REGULADO, factura } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
@@ -11,6 +11,12 @@ const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
 const hoy = getDay(madridDate()) ?? getDay(pa.hasta);
 const meses = availableMonths().slice(0, 6).map(getMonth).filter(Boolean);
 const k = (v) => fmtPrice(v, 3);
+const eur = (v) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Precio efectivo del kWh: factura completa de 30 días con 3,45 kW y el PVPC medio de 30 días, dividida entre los kWh
+const ejemplos = [150, 250, 400].map((kwh) => {
+  const f = factura({ kw: 3.45, kwh, precioEnergia: pa.media, potenciaPunta: REGULADO.potenciaPuntaEurKwDia, potenciaValle: REGULADO.potenciaValleEurKwDia });
+  return { kwh, total: f.total, porKwh: f.total / kwh };
+});
 const path = '/guias/precio-kwh-luz/';
 const title = '¿Cuánto cuesta el kWh de luz hoy? Precio actual y media del mes';
 const description = 'Precio del kilovatio hora (kWh) de luz en España hoy con el PVPC, con y sin impuestos, la media de los últimos 30 días por periodos y cómo compararlo con tu tarifa.';
@@ -25,6 +31,8 @@ const faqs = [
   <GuideMeta updated={pa.hasta} sources={[
     ['Red Eléctrica: API de datos del mercado (precio PVPC)', 'https://www.ree.es/es/apidatos'],
     ['Agencia Tributaria: impuesto especial sobre la electricidad', 'https://sede.agenciatributaria.gob.es/Sede/impuestos-especiales-medioambientales/impuesto-especial-sobre-electricidad.html'],
+    ['Agencia Tributaria: medidas tributarias de 2026 sobre el impuesto eléctrico', 'https://sede.agenciatributaria.gob.es/Sede/impuestos-especiales-medioambientales/impuesto-especial-sobre-electricidad/medidas-tributarias-combatir-crisis-energetica-electricidad.html'],
+    ['Endesa: el IVA de la luz vuelve al 21 % en junio de 2026', 'https://www.endesa.com/es/blog/blog-de-endesa/luz/iva-luz-gas-vuelve-21-junio-2026-actua-antes'],
   ]}>
     {hoy && <p class="lead">Hoy, con la tarifa regulada (PVPC), el kWh cuesta de media <strong>{k(hoy.avg)} €</strong> sin impuestos, unos {(hoy.avg * tax).toLocaleString('es-ES', { maximumFractionDigits: 3 })} € con impuestos. La hora más barata está a {k(hoy.min)} €/kWh y la más cara a {k(hoy.max)} €/kWh. <a href="/">Ver hora a hora</a>.</p>}
 
@@ -83,6 +91,21 @@ const faqs = [
 
       <h2>Cómo convertir €/MWh a €/kWh</h2>
       <p>Las noticias y el mercado mayorista suelen dar el precio en euros por megavatio hora (€/MWh). Un MWh son 1.000 kWh, así que basta con dividir entre 1.000: 120 €/MWh son 0,12 €/kWh. Recuerda que ese precio todavía no incluye los peajes, los cargos, el impuesto eléctrico ni el IVA.</p>
+
+      <h2>Un ejemplo con números: lo que te cuesta de verdad cada kWh</h2>
+      <p>El precio por kWh de esta página es el de la energía. Pero si coges tu factura y divides el total entre los kWh que has consumido, sale una cifra bastante más alta, porque la parte fija (potencia, contador y financiación del bono social) se reparte entre lo que consumes. Hemos hecho la cuenta para una casa con 3,45 kW contratados, en PVPC y con el precio medio de los últimos 30 días, para un mes de 30 días:</p>
+      <table>
+        <thead><tr><th>Consumo al mes</th><th class="num">Factura con impuestos</th><th class="num">Precio real por kWh</th></tr></thead>
+        <tbody>
+          {ejemplos.map((x) => (<tr><td>{x.kwh} kWh</td><td class="num">{eur(x.total)} €</td><td class="num">{x.porKwh.toLocaleString('es-ES', { maximumFractionDigits: 3 })} €/kWh</td></tr>))}
+        </tbody>
+      </table>
+      <p>Frente a la media de {(pa.media * tax).toLocaleString('es-ES', { maximumFractionDigits: 3 })} €/kWh de la energía con impuestos, la casa que menos consume paga cada kWh bastante más caro, porque la parte fija pesa lo mismo con 150 kWh que con 400. Esto tiene dos consecuencias prácticas. La primera: si consumes poco, lo que más baja tu factura no es encontrar un kWh algo más barato, sino ajustar la potencia contratada (lo explicamos en <a href="/guias/bajar-potencia-contratada/">cómo bajar la potencia contratada</a>). La segunda: para decidir si compensa mover un aparato de hora, el dato que vale es el precio de la energía de cada hora, no el precio medio de tu factura, porque la parte fija la pagas igual uses la lavadora a las 3:00 o a las 20:00.</p>
+
+      <h2>Los impuestos del kWh en 2026</h2>
+      <p>Sobre el precio de la energía se aplican dos impuestos. El <strong>impuesto especial sobre la electricidad</strong> se calcula sobre la energía y la potencia, y su tipo general es el {(REGULADO.impuestoElectrico * 100).toLocaleString('es-ES', { maximumFractionDigits: 8 })} %. Después, el <strong>IVA</strong> se aplica sobre todo lo anterior, incluido el propio impuesto eléctrico y el alquiler del contador. Por eso la diferencia entre el precio con y sin impuestos es de algo más de un 27 %, no de un 21 %.</p>
+      <p>Este año los impuestos no han sido siempre los mismos. Por la subida de la energía tras el conflicto de Oriente Medio, el Real Decreto-ley 7/2026 rebajó de forma temporal el impuesto eléctrico al 0,5 % desde el 22 de marzo hasta el 31 de mayo de 2026, y el IVA de la luz bajó al 10 % en esos meses. Desde el 1 de junio de 2026 se volvió al tipo general del impuesto eléctrico y al 21 % de IVA. Los decretos posteriores dejaron abierta la posibilidad de volver a rebajar el impuesto eléctrico algunos meses si el IPC superaba ciertos umbrales; según la tabla de la Agencia Tributaria, el tipo aplicable ha seguido siendo el general.</p>
+      <p>Esto importa si comparas facturas: una de abril o mayo de 2026 no se puede comparar directamente con una de otoño, porque la misma energía pagó muchos menos impuestos. Para comparar meses, usa la columna «sin impuestos» de la tabla de precios medios de arriba. Y recuerda que el IVA que se aplica es el vigente en la fecha de la factura, así que un recibo emitido en junio llevó el 21 % aunque incluyera días de mayo.</p>
 
       <h2>Preguntas frecuentes</h2>
       {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
