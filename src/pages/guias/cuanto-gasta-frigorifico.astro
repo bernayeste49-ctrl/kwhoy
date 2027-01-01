@@ -1,13 +1,23 @@
 ---
 import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
 import TelegramCTA from '../../components/TelegramCTA.astro';
 import GuideMeta from '../../components/GuideMeta.astro';
 import CosteTabla from '../../components/CosteTabla.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
 import { articleLd, faqLd } from '../../lib/seo.js';
 
 const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const e = (kwh: number) => (kwh * pa.media * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const n0 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 0 });
+// Consumos típicos medidos por la OCU: combi ≈550 Wh/día, americano ≈1.050 Wh/día
+const combiAno = 0.55 * 365;
+const americanoAno = 1.05 * 365;
+// Escarcha de 3 mm: +30 % según la OCU (aplicado al combi típico)
+const escarchaExtra = combiAno * 0.3;
 const path = '/guias/cuanto-gasta-frigorifico/';
 const title = 'Cuánto gasta un frigorífico al día, al mes y al año';
 const description = 'Cuántos kWh gasta una nevera según su etiqueta energética, cuánto cuesta al mes con el precio actual de la luz y cuándo compensa cambiarla por una más eficiente.';
@@ -22,6 +32,9 @@ const faqs = [
   <GuideMeta updated={pa.hasta} sources={[
     ['Selectra: eficiencia energética de los electrodomésticos', 'https://climate.selectra.com/es/eficiencia-energetica'],
     ['Iberdrola: consumo de los electrodomésticos según el IDAE', 'https://www.iberdrola.com/sostenibilidad/que-es-eficiencia-energetica-recomendaciones-alcanzarla'],
+    ['OCU: consumo de los frigoríficos combi analizados', 'https://www.ocu.org/organizacion/prensa/notas-de-prensa/2023/frigorificos150223'],
+    ['OCU: frigoríficos americanos', 'https://www.ocu.org/electrodomesticos/frigorificos/noticias/frigorificos-americanos'],
+    ['Reglamento (UE) 2019/2019 de ecodiseño de aparatos de refrigeración (DOUE)', 'https://www.boe.es/doue/2019/315/L00187-00208.pdf'],
     ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
   ]}>
     <p class="lead">El frigorífico no gasta mucho en cada momento, pero funciona las 24 horas: <strong>un modelo eficiente ronda los 100-150 kWh al año y uno antiguo puede superar los 350</strong>. Según el IDAE, es el electrodoméstico que más electricidad consume en un hogar.</p>
@@ -32,6 +45,8 @@ const faqs = [
       { n: 'Frigorífico antiguo (≈400 kWh al año)', kwh: 1.1, mes: 30 },
     ]} />
     <p class="muted">El frigorífico consume a todas horas, así que la columna «media» es la que mejor refleja su coste real.</p>
+
+    <PerfilHorario horas={3} aparato="el frigorífico al volver a enchufarlo tras descongelarlo" />
 
     <section class="prose">
       <h2>¿Compensa cambiar una nevera vieja?</h2>
@@ -56,7 +71,7 @@ const faqs = [
         <li><strong>La temperatura.</strong> 4-5 °C en el frigorífico y -18 °C en el congelador son suficientes. Cada grado de más frío aumenta el consumo de forma apreciable.</li>
         <li><strong>Dónde está.</strong> Junto al horno, al lado de un radiador o con el sol de la tarde encima, trabaja mucho más. Necesita unos centímetros libres detrás y a los lados para disipar el calor.</li>
         <li><strong>La junta de la puerta.</strong> Si una hoja de papel atrapada en la puerta se saca sin resistencia, la junta no cierra bien y entra aire caliente sin parar.</li>
-        <li><strong>La escarcha.</strong> En los congeladores sin "no frost", más de medio centímetro de hielo hace que gaste bastante más. Descongélalo una o dos veces al año.</li>
+        <li><strong>La escarcha.</strong> En los congeladores sin "no frost", una capa de 3 mm de hielo ya sube el consumo un 30 %, según la OCU. Descongélalo en cuanto veas que se forma.</li>
         <li><strong>Meter comida caliente</strong> o abrir la puerta muchas veces y durante mucho rato.</li>
       </ul>
 
@@ -71,6 +86,24 @@ const faqs = [
 
       <h2>Congelador aparte: cuánto suma</h2>
       <p>Un arcón congelador o un segundo frigorífico en el garaje o el trastero suele ser un consumo olvidado. Los modelos antiguos pueden gastar 300-500 kWh al año, y en un garaje caluroso en verano todavía más. Si está medio vacío casi todo el año, desenchufarlo es una de las formas más fáciles de bajar la factura. En la guía de <a href="/guias/cuanto-gasta-congelador/">cuánto gasta un congelador</a> están los consumos reales de arcones y verticales, qué hacer si está en el garaje y cuánto aguanta un corte de luz.</p>
+
+      <h2>Combi, americano o una puerta: cuánto gasta cada tipo</h2>
+      <p>El tamaño y el formato pesan más que la marca. En sus análisis, la OCU mide en los frigoríficos combi (nevera arriba y congelador abajo, dos puertas) un consumo de entre 450 y 650 Wh al día, con 550 Wh como valor más habitual: unos {n0(combiAno)} kWh al año, que con el precio medio de la luz del último mes son unos {e(combiAno)} anuales. Los americanos, de dos puertas verticales y mucha más capacidad, consumen entre 900 y 1.150 Wh al día, casi siempre en torno a 1.050 Wh: unos {n0(americanoAno)} kWh al año, unos {e(americanoAno)}. Es decir, un americano gasta casi el doble que un combi típico, en buena parte porque enfría más volumen y tiene más superficie de puerta por donde se escapa el frío.</p>
+      <p>Dentro de cada tipo, las diferencias entre modelos también son grandes. En una prueba de 112 combis, la OCU encontró hasta 337 Wh al día de diferencia entre el que más gastaba y el que menos, unos 123 kWh al año. Con una vida útil estimada de 12 años, calculó que elegir bien supone unos 450 € menos de luz en total, y que un modelo eficiente no tiene por qué costar más de 650 €.</p>
+      <p>Los frigoríficos de una puerta sin congelador, o con un pequeño compartimento de hielo, suelen ser los que menos gastan porque solo mantienen unos 4-5 °C y no los -18 °C del congelador. Tienen sentido en casas que congelan poco o que ya tienen un arcón aparte.</p>
+      <p>Otro detalle que conviene mirar es si es <strong>no frost</strong>. Los no frost impiden que se forme hielo con un ventilador que mueve aire seco, así que no hay que descongelarlos. Los de frío estático o cíclico acumulan escarcha en el congelador, y según la OCU <strong>una capa de solo 3 mm ya aumenta el consumo un 30 %</strong>: en un combi típico serían unos {n0(escarchaExtra)} kWh más al año, unos {e(escarchaExtra)}. Si tienes uno de estos, descongelarlo a tiempo es el ahorro más sencillo.</p>
+
+      <h2>Descongelar sin disparar el consumo</h2>
+      <p>Al volver a enchufar un frigorífico o un congelador vacío, el compresor funciona varias horas seguidas hasta que el interior vuelve a estar frío. Es el único momento en que sí puedes elegir cuándo gasta, y por eso el gráfico de arriba muestra las tres horas más baratas del último mes. Descongelar por la noche o en fin de semana y enchufarlo en la franja barata hace que ese arranque cueste menos. Espera a que esté frío antes de volver a llenarlo, guarda mientras tanto los congelados en una nevera portátil, y vuelve a meter primero lo más frío.</p>
+
+      <h2>Lo que exige la normativa desde 2021</h2>
+      <p>Desde el 1 de marzo de 2021 se aplica el Reglamento (UE) 2019/2019 de ecodiseño, que fija requisitos para todos los frigoríficos y congeladores domésticos que se venden en la UE. Los que más afectan al usuario son estos:</p>
+      <ul>
+        <li><strong>Repuestos durante años.</strong> El fabricante debe tener juntas de puerta durante al menos 10 años después de dejar de vender el modelo, y tiradores, bisagras, bandejas y cestos durante 7 años, disponibles también para el usuario. Termostatos, sensores de temperatura, placas electrónicas y luces deben estar 7 años para los servicios técnicos. Tiene que entregarlos en 15 días hábiles como máximo.</li>
+        <li><strong>Funciones que no se quedan puestas.</strong> La congelación rápida y funciones parecidas deben volver solas a los ajustes normales en 72 horas como mucho, para que no se queden olvidadas gastando de más.</li>
+        <li><strong>Más información en el manual.</strong> Debe indicar la temperatura recomendada de cada compartimento, cómo guardar los alimentos para desperdiciar menos, la clase climática del aparato y cómo encontrarlo en la base de datos europea EPREL.</li>
+      </ul>
+      <p>Lo de las juntas tiene un efecto directo en la factura: una junta que no cierra hace que el compresor trabaje sin parar, y con repuestos garantizados cambiarla suele ser mucho más barato que cambiar el frigorífico.</p>
 
       <h2>Preguntas frecuentes</h2>
       {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}

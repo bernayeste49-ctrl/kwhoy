@@ -1,0 +1,109 @@
+---
+import Base from '../../layouts/Base.astro';
+import PerfilHorario from '../../components/PerfilHorario.astro';
+import TelegramCTA from '../../components/TelegramCTA.astro';
+import GuideMeta from '../../components/GuideMeta.astro';
+import CosteTabla from '../../components/CosteTabla.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { periodAverages } from '../../lib/prices.js';
+import { REGULADO } from '../../lib/tarifas.js';
+import { articleLd, faqLd } from '../../lib/seo.js';
+
+const pa = periodAverages(30);
+const tax = (1 + REGULADO.impuestoElectrico) * (1 + REGULADO.iva);
+const e = (kwh: number, p: number) => (kwh * p * tax).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+const n1 = (v: number) => v.toLocaleString('es-ES', { maximumFractionDigits: 1 });
+// Ejemplo: cuatro móviles cargados cada día con cable (0,022 kWh) y dos portátiles
+// cargados 5 días a la semana (0,062 kWh por carga completa)
+const movilesAno = 4 * 365 * 0.022;
+const portatilesAno = 2 * 5 * 52 * 0.062;
+const totalAno = movilesAno + portatilesAno;
+// Base inalámbrica: pérdidas extra de carga (≈0,008 kWh) y ≈1,2 W más con el móvil lleno 6 horas
+const inalambricaExtra = 365 * 0.008 + (1.2 * 6 * 365) / 1000;
+// Cargadores enchufados sin nada conectado, al límite legal de 0,10 W, unas 18 horas al día
+const cargadoresVacios = (4 * 0.1 * 18 * 365) / 1000;
+const frigoCombi = 201;
+const path = '/guias/cuanto-gasta-cargar-movil-portatil/';
+const title = 'Cuánto gasta cargar el móvil y el portátil: por carga, al año y con cargador inalámbrico';
+const description = 'Cuántos kWh gasta cargar un móvil y un portátil, cuánto cuesta cada carga y al año con el precio actual de la luz, qué pierde la carga inalámbrica y qué consume el cargador enchufado.';
+const faqs = [
+  ['¿Cuánto cuesta cargar el móvil una vez?', 'Un móvil con batería de 5.000 mAh almacena unos 19 Wh. Con las pérdidas del cargador, del enchufe salen unos 22 Wh (0,022 kWh) por carga completa: menos de un céntimo con el precio actual de la luz. La tabla de esta página lo calcula en valle, media y punta.'],
+  ['¿Gasta más la carga inalámbrica?', 'Sí. Parte de la energía se pierde como calor entre la base y el móvil, y la base sigue consumiendo algo más que un cable cuando el móvil ya está lleno. Sigue siendo poco dinero, pero en una base que se usa todas las noches la diferencia al año puede ser de unos kWh.'],
+  ['¿Gasta luz el cargador enchufado sin el móvil?', 'Muy poca. La ley europea limita ese consumo a 0,10 W en los cargadores de hasta 49 W: como mucho, menos de 1 kWh al año por cargador. Desenchufarlo es más una cuestión de seguridad y orden que de ahorro.'],
+  ['¿Es malo dejar el móvil cargando toda la noche?', 'Para la factura, no: un móvil lleno conectado por cable consume menos de un vatio. Para la batería, pasar muchas horas al 100 % la desgasta algo más, por eso muchos móviles ofrecen carga optimizada o un límite de carga del 80-85 %.'],
+];
+---
+<Base title={`${title} | kWhoy`} {description} jsonLd={[articleLd({ title, description, path, updated: pa.hasta }), faqLd(faqs)]}>
+  <h1>Cuánto gasta cargar el móvil y el portátil</h1>
+  <GuideMeta updated={pa.hasta} sources={[
+    ['Xataka Home: medición de la carga de un móvil con cable e inalámbrica', 'https://www.xatakahome.com/a-fondo/cargar-movil-cable-forma-inalambrica-esto-que-pagas-cuando-usas-uno-estos-metodos'],
+    ['Repsol: cuánto cuesta cargar el móvil', 'https://www.repsol.es/particulares/asesoramiento-consumo/cuanto-cuesta-cargar-movil/'],
+    ['Samsung: baterías de los Galaxy A56, A36 y A26', 'https://news.samsung.com/es/samsung-continua-su-vision-de-ia-para-todos-presentando-los-nuevos-galaxy-a56-5g-galaxy-a36-5g-y-galaxy-a26-5g'],
+    ['Apple: especificaciones técnicas del MacBook Air', 'https://www.apple.com/es/macbook-air/specs/'],
+    ['Reglamento (UE) 2019/1782 de ecodiseño de fuentes de alimentación externas (DOUE)', 'https://www.boe.es/doue/2019/272/L00095-00106.pdf'],
+    ['Reglamento (UE) 2025/2052 de ecodiseño de cargadores y cables USB-C (DOUE)', 'https://www.boe.es/doue/2025/2052/L00001-00029.pdf'],
+    ['Ministerio de Consumo: cargadores comunes en la UE', 'https://portal-cec.consumo.gob.es/sites/default/files/documentos/NI_Cargadores_Comunes_UE_08_01_2025.pdf'],
+    ['Red Eléctrica: precios PVPC', 'https://www.ree.es/es/apidatos'],
+  ]}>
+    <p class="lead">Cargar el móvil es de lo más barato que hay en casa: <strong>una carga completa gasta unos 0,02 kWh y un año entero cargándolo a diario, unos 8 kWh</strong>. Un portátil gasta unas tres veces más por carga. Lo interesante no es tanto el coste de cada carga como saber qué hábitos sí suman y cuáles no merecen la preocupación.</p>
+
+    <CosteTabla caption="Coste de una carga completa, de casi vacío a lleno" unidad="Por carga" rows={[
+      { n: 'Móvil de 5.000 mAh con cable', kwh: 0.022, mes: 30 },
+      { n: 'Móvil de 5.000 mAh en base inalámbrica', kwh: 0.03, mes: 30 },
+      { n: 'Portátil de 13" (batería de 54 Wh)', kwh: 0.062, mes: 20 },
+      { n: 'Portátil de 15" (batería de 67 Wh)', kwh: 0.077, mes: 20 },
+    ]} />
+    <p class="muted">Al mes: el móvil, una carga al día; el portátil, una carga completa cada día laborable. Los kWh incluyen las pérdidas del cargador y son estimaciones a partir de la capacidad de la batería; el consumo real depende del modelo.</p>
+
+    <PerfilHorario horas={2} aparato="el móvil o el portátil" />
+
+    <section class="prose">
+      <h2>De los mAh a los kWh: cómo se calcula</h2>
+      <p>Los fabricantes de móviles suelen dar la batería en miliamperios hora (mAh), que no sirve para saber cuánta energía guarda. Para pasarlo a vatios hora hay que multiplicar por el voltaje nominal de la batería, que en los móviles actuales ronda los 3,85-3,9 V. Un Samsung Galaxy A56, con 5.000 mAh según el fabricante, almacena así unos 19 Wh. Los portátiles suelen dar el dato directamente en Wh: el MacBook Air de 13 pulgadas lleva una batería de 53,8 Wh y el de 15, de 66,5 Wh, según Apple.</p>
+      <p>Del enchufe sale algo más de lo que entra en la batería, porque el cargador convierte la corriente alterna de 230 V en la continua de baja tensión que necesita el aparato, y en esa conversión se pierde energía en forma de calor. La batería también se calienta al cargarse. Repsol calcula que un cargador con cable aprovecha el 90-95 % de la energía. En la práctica, una medición de Xataka Home con un iPhone 14 Pro y un cargador de 20 W dio unos 0,02 kWh para cargarlo del 10 al 100 %, en 1 hora y 47 minutos. Con esa regla, un móvil de 5.000 mAh gasta unos 22 Wh por carga completa y un portátil de 13 pulgadas, unos 62 Wh.</p>
+
+      <h2>Con cable o inalámbrica: lo que se pierde</h2>
+      <p>La carga inalámbrica transmite la energía por inducción entre dos bobinas, una en la base y otra en el móvil. Si no están bien alineadas, o hay una funda gruesa en medio, parte de esa energía se queda en calor. Repsol sitúa la eficiencia de los cargadores inalámbricos entre el 60 y el 80 %, frente al 90-95 % del cable.</p>
+      <p>La prueba de Xataka Home matiza el dato: con el mismo iPhone, la carga con MagSafe tardó más (2 horas y 1 minuto) y tiró más potencia que con cable, aunque el total siguió rondando los 0,02 kWh al redondear. Donde sí se vio la diferencia fue con el móvil ya lleno: apoyado en la base inalámbrica seguía consumiendo entre 1,5 y 1,8 W, y conectado por cable, entre 0,4 y 0,6 W. En una base que se usa como soporte de mesilla toda la noche, esa diferencia pesa más que la propia carga.</p>
+
+      <h2>Qué gasta el cargador enchufado sin nada conectado</h2>
+      <p>Es una de las dudas más repetidas, y la respuesta está en la normativa. Desde abril de 2020, el Reglamento (UE) 2019/1782 limita el consumo sin carga de las fuentes de alimentación externas: <strong>0,10 W como máximo en las de hasta 49 W</strong>, que son casi todos los cargadores de móvil, y 0,21 W en las más potentes, como muchos cargadores de portátil. Dejar un cargador de móvil enchufado todo el año sin usarlo gasta, como mucho, menos de 0,9 kWh.</p>
+      <p>El nuevo Reglamento (UE) 2025/2052 endurecerá esos límites a partir del 14 de diciembre de 2028: 0,075 W para los cargadores de hasta 49 W y 0,150 W para los mayores. Además, por primera vez incluirá las bases de carga inalámbrica, las baterías externas y los cables USB-C, que tendrán que indicar su potencia máxima en el conector.</p>
+      <p>Esos límites valen para cargadores que cumplen la norma. Un cargador de origen dudoso, sin marcado CE o muy antiguo puede gastar más en vacío y, sobre todo, calentarse más de la cuenta: ahí el problema es de seguridad, no de factura.</p>
+
+      <h2>Un ejemplo con números: una familia con cuatro móviles y dos portátiles</h2>
+      <p>En una casa con cuatro móviles que se cargan cada día con cable y dos portátiles que se cargan del todo cinco días a la semana, el gasto al año sería este:</p>
+      <ul>
+        <li><strong>Los cuatro móviles:</strong> unos {n1(movilesAno)} kWh al año, unos {e(movilesAno, pa.media)} con el precio medio del último mes.</li>
+        <li><strong>Los dos portátiles:</strong> unos {n1(portatilesAno)} kWh al año, unos {e(portatilesAno, pa.media)}.</li>
+        <li><strong>Total:</strong> unos {n1(totalAno)} kWh al año. Si todo se cargara en horas punta serían {e(totalAno, pa.punta)}; si se cargara en valle, {e(totalAno, pa.valle)}.</li>
+      </ul>
+      <p>Para ponerlo en contexto: la OCU mide en los frigoríficos combi un consumo típico de unos 550 Wh al día, unos {frigoCombi} kWh al año. Cargar todos los dispositivos de esta familia gasta bastante menos de la mitad que la nevera. Si uno de los móviles se carga cada noche en una base inalámbrica y se queda apoyado en ella hasta la mañana, suma unos {n1(inalambricaExtra)} kWh más al año. Y los cuatro cargadores enchufados el resto del día, aun consumiendo el máximo legal, no llegan a {n1(cargadoresVacios)} kWh. Las cifras usan los precios medios del PVPC de los últimos 30 días con impuestos y se actualizan cada día.</p>
+
+      <h2>El portátil: la carga es lo de menos</h2>
+      <p>Con el portátil hay que separar dos cosas. Una es cargar la batería, que es lo que recoge la tabla. La otra es usarlo enchufado, que es lo habitual cuando se teletrabaja: entonces el cargador alimenta el equipo y la pantalla durante horas, y ese consumo es bastante mayor que llenar la batería una vez. Cuánto depende del modelo y de lo que hagas con él; está calculado en la guía de <a href="/guias/cuanto-gasta-ordenador-consola-router/">cuánto gasta un ordenador, una consola y el router</a>.</p>
+      <p>El cargador también importa por otra razón. Apple indica una potencia mínima de carga de 30 W para el MacBook Air de 13 pulgadas y pide un cargador USB PD de 70 W o más para la carga rápida. Un cargador más potente no gasta más por sí mismo: el portátil solo pide la potencia que necesita. Lo que cambia es la rapidez con la que se llena la batería, y con cargadores pequeños usados a la vez que el equipo, la carga puede ir muy lenta o incluso no avanzar.</p>
+
+      <h2>Un cargador para todo: la ley del USB-C</h2>
+      <p>Desde el 28 de diciembre de 2024, los móviles, tabletas, cámaras, auriculares, altavoces portátiles, consolas portátiles, lectores de libros electrónicos, teclados y ratones que se venden en la UE tienen que cargarse por USB-C, y desde el 28 de abril de 2026 también los portátiles. La norma permite vender los aparatos sin cargador en la caja, y el embalaje tiene que indicar qué potencia de carga admite el aparato y si incluye cargador.</p>
+      <p>Para el bolsillo, el ahorro de verdad está aquí y no en la factura: un buen cargador USB-C de varios puertos puede servir para el móvil, la tableta y el portátil, y evita comprar uno nuevo con cada aparato. Antes de comprar otro, mira la potencia que pide el dispositivo en su caja o en la ficha técnica.</p>
+
+      <h2>Errores habituales y seguridad</h2>
+      <ul>
+        <li><strong>Cargar el móvil bajo la almohada o sobre la cama.</strong> El móvil y el cargador se calientan al cargar y necesitan disipar ese calor. Hazlo sobre una superficie dura y despejada.</li>
+        <li><strong>Usar cables o cargadores dañados o sin marcado CE.</strong> Un cable pelado o un cargador barato sin garantías es la causa más probable de un problema, mucho más que el consumo.</li>
+        <li><strong>Usar una base inalámbrica con una funda gruesa o el móvil mal centrado.</strong> Tarda más, se calienta más y pierde más energía.</li>
+        <li><strong>Obsesionarse con desenchufar cargadores vacíos.</strong> Ahorra menos de un kWh al año por cargador. Si quieres recortar consumo en espera, hay aparatos que gastan mucho más: los tienes en la guía de <a href="/guias/cuanto-gastan-aparatos-standby/">cuánto gastan los aparatos en standby</a>.</li>
+      </ul>
+
+      <h2>Cómo gastar menos y en qué horas cargar</h2>
+      <p>Siendo sinceros, el horario apenas cambia nada en euros: incluso cargando siempre en punta, el móvil cuesta poco al año. Aun así, cargar por la noche, que es lo que hace casi todo el mundo, coincide con el periodo valle, y el gráfico de arriba muestra cuáles han sido las horas más baratas del último mes. Si el portátil o la tableta se cargan durante el día, el mismo gráfico te dice qué franja diurna ha salido menos cara y cuál conviene evitar.</p>
+      <p>Donde sí tiene sentido actuar es en la batería. Muchos móviles ofrecen carga optimizada, que aprende a qué hora te levantas y se para en torno al 80 % hasta poco antes, o un límite fijo de carga del 80-85 %. Pasar menos horas al 100 % alarga la vida de la batería, y un móvil que dura un par de años más ahorra mucho más que cualquier cambio de horario. Si quieres calcular otros aparatos a la hora exacta, usa la <a href="/calculadora-coste-electrodomesticos/">calculadora de coste por electrodoméstico</a>.</p>
+
+      <h2>Preguntas frecuentes</h2>
+      {faqs.map(([q, a]) => (<details><summary>{q}</summary><p>{a}</p></details>))}
+    </section>
+  </GuideMeta>
+  <TelegramCTA compact />
+  <AdSlot slot={import.meta.env.PUBLIC_AD_SLOT_HOME} />
+</Base>

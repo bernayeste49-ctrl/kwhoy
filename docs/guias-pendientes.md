@@ -23,7 +23,7 @@ Se pueden añadir temas nuevos al final de cada bloque.
 - [x] Cuánto gasta una cafetera (cuanto-gasta-cafetera)
 - [x] Cuánto gasta un congelador (cuanto-gasta-congelador)
 - [x] Cuánto gasta un robot aspirador (cuanto-gasta-robot-aspirador)
-- [ ] Cuánto gasta cargar el móvil y el portátil
+- [x] Cuánto gasta cargar el móvil y el portátil (cuanto-gasta-cargar-movil-portatil)
 - [ ] Cuánto gastan las bombillas LED frente a las halógenas
 
 ## Todo el año: factura y tarifas
